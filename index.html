@@ -825,7 +825,7 @@ html.dark .tabbar button[aria-selected="true"]::before{background:var(--green)}
 </div>
 <script>
 window.DATA = /*DATA*/null;
-window.__BUILD = "9ed5a00-1798305295";   /* remplacé à la publication par le numéro de version (voir publish-app.yml) */
+window.__BUILD = "7602e96-1798306966";   /* remplacé à la publication par le numéro de version (voir publish-app.yml) */
 </script>
 <script id="repascore">
 /* Moteur des repas : UNE seule logique pour l'onglet Repas (page) et les notifications (repas_notify.js lit ce bloc).
@@ -1669,7 +1669,8 @@ var STAT = {
   peak:{label:"Pic de charge",level:"red",meaning:"Charge très au-dessus de ton habitude, et VFC ou sommeil le confirment.",impact:"Deux jours allégés (mobilité, vélo facile) avant de reprendre renfo ou séances intenses."},
   strained:{label:"Fatigue accumulée",level:"red",meaning:"Ta charge est normale, mais ton corps récupère mal (VFC, sommeil ou FC au repos).",impact:"Retire l'intensité et cherche la cause : sommeil, stress, début de maladie."},
   taper:{label:"Affûtage",level:"green",meaning:"Charge allégée avant le tournoi : on protège la fraîcheur.",impact:"Garde de la vivacité (quelques accélérations), aucun nouveau stimulus."},
-  cut:{label:"Coupure",level:"blue",meaning:"Peu ou pas de charge ces 7 jours.",impact:"Une semaine sans séance ne fait pas perdre le niveau ; relance avec des séances progressives."},
+  cut:{label:"Coupure",level:"blue",meaning:"Aucune séance ces 7 jours.",impact:"Une semaine sans séance ne fait pas perdre le niveau ; relance avec des séances progressives."},
+  cutLight:{label:"Semaine légère",level:"blue",meaning:"Très peu de charge ces 7 jours, loin de ton habitude.",impact:"Ton niveau ne baisse pas en une semaine ; reprends progressivement, sans tout rattraper d'un coup."},
   detrain:{label:"Désentraînement",level:"orange",meaning:"Plus de 10 jours sans séance : le niveau commence à baisser.",impact:"Reprends par des séances courtes et régulières avant de chercher l'intensité."}
 };
 function median(a){a=a.slice().sort(function(x,y){return x-y});var n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):null}
@@ -1728,7 +1729,7 @@ function statusAt(t,C){
   else if(body==="bad"&&ratio>=0.8)key="strained";
   else if(ratio<0.8)key="recup";
   else key=(body==="good"&&trend==="up")?"progress":"maintain";
-  var o=STAT[key];
+  var o=STAT[key==="cut"&&w[0].n>0?"cutLight":key];
   return {ok:true,key:key,label:o.label,level:o.level,meaning:o.meaning,impact:o.impact,acute:acute,hab:hab,ratio:ratio,gapBefore:gapBefore,
     trend:trend,trendPct:trendPct,body:body,pts:pts,reasons:reasons,okReasons:ok,hrv2:hrv2,hrvBase:hrvBase,hrvPct:hrvPct,sleep3:sleep3,rhrDelta:rhrDelta,
     daysSince:daysSince,taper:taper,daysToTour:daysToTour,tourName:tourName,w:w,thr:thr,nGap:prev.length-norm.length};
@@ -1753,6 +1754,9 @@ function compBrut(k){
   if(compDe(k)!==k)return null;var n=REPAS.add(k,1),c=(JR[k]||{}).comp,d=jourMatch(k)&&!jourMatch(n)?(JR[n]||{}).comp:null,q=COMPD[k];if(!c&&!d&&!q)return null;
   var o=Object.assign({},q||{},d||{},c||{});Object.keys(o).forEach(function(x){if(o[x]==="")delete o[x]});return Object.keys(o).length?o:null}
 function compJours(){var o={};Object.keys(JR).forEach(function(k){if((JR[k]||{}).comp)o[compDe(k)]=1});Object.keys(COMPD).forEach(function(k){o[k]=1});return Object.keys(o).sort()}
+/* coucher de la nuit qui précède le jour k, en minutes (après minuit : + 24 h) ; null si la montre n'a rien vu */
+function couche(k){var a=/^(\d\d?):(\d\d)/.exec(String((HIST[k]||{}).bedtime||""));if(!a)return null;var m=+a[1]*60+(+a[2]);return m<720?m+1440:m}
+function hCouche(m){m=Math.round(m)%1440;var h=Math.floor(m/60),x=m%60;return m?h+" h"+(x?" "+String(x).padStart(2,"0"):""):"minuit"}
 function planOf(dk){return PLAN.days.filter(function(x){return x.date===dk})[0]||null}
 var RQC=null,RQZ;
 function RQ(){if(RQC&&RQZ===ROUGE)return RQC;RQZ=ROUGE;return RQC=REPAS.make({JR:JR,EV:EV,TOURS:PLAN.tournaments,JOURS:DATA.jours||null,HIST:HIST,WAKE:getMyWake(),DAYS:PLAN.days,ROUGE:ROUGE})}
@@ -1823,7 +1827,7 @@ var rhrDelta=(!nn(TODAY.rhr)&&!nn(rhrB))?TODAY.rhr-rhrB:null;
 /* ----- dette de sommeil : solde glissant sur 14 nuits -----
    Besoin d'une nuit = 7 h 30, + 10 min par 100 de charge la veille (30 min max), + 30 min si malade.
    Chaque nuit ajoute ce qui manque sous le besoin ; une nuit plus longue rembourse le surplus (1 h max par nuit) ;
-   une sieste rembourse sa durée (Garmin, sinon journal : courte 20 min, longue 45 min ; 1 h max).
+   une sieste rembourse sa durée (Garmin ; anciennes notes du journal : courte 20 min, longue 45 min ; 1 h max).
    Le solde s'efface de 20 % par jour : une nuit courte pèse encore à moitié 3 jours après, presque plus après 2 semaines. */
 var SLEEP_TARGET=7.5*3600,DEBT_DECAY=0.8,DEBT_HI=4,DEBT_MID=2.5;
 var loadByDay={};SS.forEach(function(x){var k=dkey(x.e||x.s);loadByDay[k]=(loadByDay[k]||0)+(x.l||0)});
@@ -2656,9 +2660,6 @@ function mBilan(){
       '<label class="jh" for="jdate">Jour concerné</label><select id="jdate" class="jsel">'+opts+'</select>'+rh+
       '<div class="jh">Douleurs</div>'+chips(PAIN,pn,"pain")+
       '<div class="jh">Contexte (une nuit étiquetée sort de ta base de VFC)</div>'+chips(CTX,tg,"tag")+
-      '<div class="jh">Hydratation</div>'+seg([["peu","Peu bu"],["ok","Correcte"],["bien","Bien bu"]],E.hydra,"hydra")+
-      '<div class="jh">Alimentation</div>'+seg([["legere","Légère"],["normale","Normale"],["copieuse","Copieuse"]],E.food,"food")+
-      '<div class="jh">Sieste</div>'+seg([["non","Non"],["courte","≤ 20 min"],["longue","Plus longue"]],E.nap,"nap")+
       '<div class="jh">Note</div><textarea id="jnote" class="jnote" rows="2" placeholder="Une phrase si tu veux (sensations, sommeil, alimentation)…">'+esc(E.note||"")+'</textarea>'+
       '<p class="small muted" style="margin:8px 0 0">Chaque touche recale tout de suite le temps de récupération et le plan.</p></div>':'')+
     (hint?'<p class="small" style="margin:8px 0 0;color:var(--orange-t)">'+esc(hint)+'</p>':'')+'</section>';
@@ -2674,7 +2675,7 @@ function mBilan(){
   window.__jcommit=commit;
   window.__jclick=function(spec){
     var i=spec.indexOf(":"),kind=spec.slice(0,i),val=spec.slice(i+1),e=JSON.parse(JSON.stringify(JR[sel]||{}));
-    if(kind==="legs"||kind==="hydra"||kind==="food"||kind==="nap"){if(e[kind]===val)delete e[kind];else e[kind]=val}
+    if(kind==="legs"){if(e[kind]===val)delete e[kind];else e[kind]=val}
     else if(kind==="done"){if(e.done===val&&!e.doneAuto)delete e.done;else e.done=val;delete e.doneAuto}
     else if(kind==="ep"){if(e.ep)delete e.ep;else e.ep=true}
     else if(kind==="go"){if(e.go)delete e.go;else e.go=true}
@@ -2691,7 +2692,6 @@ function mBilan(){
       if(!e.done||e.doneAuto){var pd=null;(PLAN.days||[]).forEach(function(x){if(x.date===date)pd=x});var tot=0,got=0;((pd&&pd.blocks)||[]).forEach(function(b){var B=(PLAN.blocks||{})[b];if(B){tot+=B.items.length;got+=((e.exos||{})[b]||[]).length}});
         if(got&&tot){e.done=got>=tot?"oui":"partiel";e.doneAuto=true}else if(e.doneAuto){delete e.done;delete e.doneAuto}}}
     else if(what==="done"){if(e.done===a1&&!e.doneAuto)delete e.done;else e.done=a1;delete e.doneAuto}
-    else if(what==="tests"){if(Object.keys(a1||{}).length)e.tests=a1;else delete e.tests}
     else if(what==="ld"){var bi=a2.split(":"),bk=bi[0],ik=bi[1];e.ld=e.ld||{};e.ld[bk]=e.ld[bk]||{};
       if(e.ld[bk][ik]===a1)delete e.ld[bk][ik];else e.ld[bk][ik]=a1;
       if(!Object.keys(e.ld[bk]).length)delete e.ld[bk];if(!Object.keys(e.ld).length)delete e.ld;
@@ -2774,7 +2774,7 @@ var outSaved=out;out=[];
   var span=Math.round((new Date(tr.start+"T00:00:00Z")-new Date(c0+"T00:00:00Z"))/DAY),done=Math.round((new Date(todayKey+"T00:00:00Z")-new Date(c0+"T00:00:00Z"))/DAY);
   var pr=span>0?cl(done/span*100):100;
   function dfmt(a,b){var x=new Date(a+"T12:00:00Z"),y=new Date(b+"T12:00:00Z");if(a===b)return fmt(x,{day:"numeric",month:"long"});return a.slice(5,7)===b.slice(5,7)?fmt(x,{day:"numeric"})+"–"+fmt(y,{day:"numeric",month:"long"}):fmt(x,{day:"numeric",month:"long"})+" – "+fmt(y,{day:"numeric",month:"long"})}
-  var later=tours.slice(1).map(function(x){return x.name.replace(/^Tournoi (national )?(d')?/i,"")+" "+dfmt(x.start,x.end)});
+  var later=tours.slice(1).map(function(x){return nomCourt(x.name)+" "+dfmt(x.start,x.end)});
   if(PLAN.next)later.push(PLAN.next.name+" "+fmt(new Date(PLAN.next.start+"T12:00:00Z"),{day:"numeric",month:"long"}));
   out.push('<section class="card obj tap" role="button" tabindex="0" data-sheet="cycle"><span class="chev">›</span><div class="jd">'+(dd>0?'J-'+dd:dd===0?'J':'')+'<small>'+(dd>0?'TOURNOI':'EN COURS')+'</small></div><div style="flex:1;min-width:0"><b>'+esc(tr.name)+'</b><div class="small muted">'+esc(dfmt(tr.start,tr.end))+(later.length?' · ensuite : '+esc(later.join(" ; ")):'')+'</div><div class="bar"><i style="width:'+pr.toFixed(0)+'%"></i></div><div class="small muted" style="margin-top:3px">Cycle de préparation : '+pr.toFixed(0)+' % effectué</div></div></section>');
 })();
@@ -2970,7 +2970,7 @@ function debtDetail(){
     return '<tr><td>'+esc(lab)+'</td><td>'+hmSec(r.slept)+'</td><td>'+hmSec(r.need)+'</td><td>'+esc(eff)+'</td></tr>'}).join("");
   return '<h3>Ta dette de sommeil nuit par nuit</h3><table class="dtab"><thead><tr><th>Nuit</th><th>Dormi</th><th>Besoin</th><th>Effet</th></tr></thead><tbody>'+rows+'</tbody></table>'+
     '<p class="small muted" style="margin:6px 0 0">Besoin : 7 h 30, plus 10 min par 100 de charge la veille (30 min au maximum) et 30 min si tu es malade. '+
-    'Une nuit plus longue que ton besoin rembourse le surplus, 1 h au maximum par nuit ; une sieste rembourse sa durée (journal : courte 20 min, longue 45 min). '+
+    'Une nuit plus longue que ton besoin rembourse le surplus, 1 h au maximum par nuit ; une sieste vue par ta montre rembourse sa durée. '+
     'La dette s\'efface de 20 % par jour : une nuit courte pèse encore à moitié 3 jours plus tard. Au-delà de '+DEBT_MID.toString().replace(".",",")+' h, la page avance ton coucher ; au-delà de '+DEBT_HI+' h, elle compte un signal de fatigue dans le verdict.</p>';
 }
 /* ----- ton sommeil ----- */
@@ -3104,29 +3104,7 @@ function anItem(a){return '<div class="sig"><div class="sl"><b>'+esc(String(a.ti
   out.push(card({key:"anh",title:"Les analyses du coach",icon:"bulb",sum:rows+'<p class="small muted" style="margin:8px 0 0">Touche un jour pour relire l\'analyse complète.</p>'}));
 })();
 
-/* ----- tests de progrès (saisis dans la fiche du jour de test) ----- */
 out=TB.body;
-(function(){
-  var tdays=(PLAN.days||[]).filter(function(d){return (d.blocks||[]).indexOf("tests")>=0}).map(function(d){return d.date});
-  if(!tdays.length)return;
-  var done=Object.keys(JR).sort().filter(function(k){return JR[k].tests&&Object.keys(JR[k].tests).length});
-  var next=null;tdays.forEach(function(k){if(!next&&k>=todayKey&&!(JR[k]&&JR[k].tests))next=k});
-  var F=[["saut","Détente au mur"," cm",1],["navette","Navette 5-10-5"," s",-1],["tractions","Tractions max","",1]];
-  var lab=function(k){return fmt(new Date(k+"T12:00:00Z").getTime(),{day:"numeric",month:"short"})};
-  var sum;
-  if(!done.length){sum='<p style="margin:0 0 6px">Trois tests simples toutes les 4 à 6 semaines pour vérifier que ta puissance monte vraiment : détente au mur, navette 5-10-5 et tractions max.</p>'+
-    (next?'<button type="button" class="bigbtn" data-day="'+next+'">Premier test : '+esc(fmt(new Date(next+"T12:00:00Z").getTime(),{weekday:"long",day:"numeric",month:"long"}))+' ›</button>':'');}
-  else{
-    sum='<div class="grid">'+F.map(function(f){var pts=done.filter(function(k){return JR[k].tests[f[0]]!=null}).map(function(k){return {k:k,v:JR[k].tests[f[0]]}});
-      if(!pts.length)return '<div class="kpi"><b>–</b><span>'+f[1]+'</span></div>';
-      var last=pts[pts.length-1],first=pts[0],d=last.v-first.v,better=d*f[3]>0,dtxt=pts.length>1&&d!==0?' <small style="color:'+(better?"var(--green-t)":"var(--orange-t)")+'">'+(d>0?"+":"")+(Math.round(d*100)/100).toString().replace(".",",")+f[2]+'</small>':'';
-      return '<div class="kpi"><b>'+String(last.v).replace(".",",")+f[2]+dtxt+'</b><span>'+f[1]+(pts.length>1?' · depuis le '+lab(first.k):' · '+lab(last.k))+'</span></div>'}).join("")+'</div>'+
-      (next?'<p class="small muted" style="margin:8px 0 0">Prochain test : <span style="color:var(--blue-t);font-weight:600" data-day="'+next+'">'+esc(fmt(new Date(next+"T12:00:00Z").getTime(),{weekday:"long",day:"numeric",month:"long"}))+'</span>.</p>':'');
-  }
-  var more=done.length>1?'<h3>Historique</h3>'+done.map(function(k){var T=JR[k].tests;return '<div class="row"><span>'+esc(lab(k))+'</span><span>'+F.map(function(f){return T[f[0]]!=null?String(T[f[0]]).replace(".",",")+f[2]:"–"}).join(" · ")+'</span></div>'}).join(""):null;
-  out.push(card({key:"tests",title:"Tes progrès",icon:"target",sum:sum,more:more}));
-})();
-
 /* ===== onglet Semaine : en tête, ta semaine en un coup d'œil ===== */
 TB.wtop=[];
 (function(){
@@ -3186,20 +3164,30 @@ TB.ttop=[];
   var c0=prevT?prevT.end:((PLAN.days&&PLAN.days.length)?PLAN.days[0].date:todayKey),tot=Math.max(1,dDiff(nt.start,c0)),pr=cl(dDiff(todayKey,c0)/tot*100);
   var ring='<div class="tring" style="--p:'+pr.toFixed(0)+'"><div><b>'+(d0>0?"J-"+d0:d0===0?"J":"J+"+(-d0))+'</b><span>'+(d0>0?"avant":"en cours")+'</span></div></div>';
   var tp=tourPhase(todayKey),ph=tp?(tp.kind==="pre"?"Affûtage":tp.kind==="match"?"Compétition":"Récupération"):(d0>7?"Préparation":"Affûtage");
-  var hero='<div class="thero">'+ring+'<div style="flex:1;min-width:0"><div class="small muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em">Prochain objectif</div><div style="font-size:20px;font-weight:800;line-height:1.2">'+esc(nt.name)+'</div><div class="small muted">'+esc(fmt(new Date(nt.start+"T12:00:00Z").getTime(),{weekday:"long",day:"numeric",month:"long"}))+'</div><span class="chip orange" style="margin-top:6px">Phase : '+ph+'</span></div></div>';
+  var obK=((DATA||{}).jours||{}).objectif,obT=EVTS.filter(function(T){return T.start===obK&&T.end>=todayKey})[0];
+  var hero='<div class="thero">'+ring+'<div style="flex:1;min-width:0"><div class="small muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em">'+(obT===nt?"★ Ton objectif":"Prochaine compétition")+'</div><div style="font-size:20px;font-weight:800;line-height:1.2">'+esc(nt.name)+'</div><div class="small muted">'+esc(fmt(new Date(nt.start+"T12:00:00Z").getTime(),{weekday:"long",day:"numeric",month:"long"}))+'</div><span class="chip orange" style="margin-top:6px">Phase : '+ph+'</span></div></div>'+
+    (obT&&obT!==nt?'<p class="small" style="margin:10px 0 0"><b>★ Ton objectif : '+esc(nomCourt(obT.name).replace(" championnat",""))+'</b>, '+esc(fmt(new Date(obT.start+"T12:00:00Z").getTime(),{weekday:"long",day:"numeric",month:"long"}))+' · J-'+dDiff(obT.start,todayKey)+'</p>':'');
   /* frise : de aujourd'hui à la dernière compétition */
-  var w=360,px=(w-8)/span,y=44,s="";
+  var w=360,px=(w-8)/span,y=48,s="";
   function X(n){return 4+n*px}
   for(var i=0;i<span;i++){var k=dAdd(todayKey,i),p=tourPhase(k),c="var(--line)";
     if(p)c=p.kind==="match"?"var(--orange)":p.kind==="pre"?(p.off>=-7?"var(--awake)":"var(--light)"):"var(--teal)";
     else c="var(--light)";
     s+='<rect x="'+(X(i)+.5)+'" y="'+y+'" width="'+Math.max(1,px-1)+'" height="16" rx="2" fill="'+c+'" opacity="'+(p?1:.45)+'"/>';
     if(dowOf(k)===1)s+='<text x="'+(X(i)+px/2)+'" y="'+(y+30)+'" text-anchor="middle" style="font-size:11px">'+parseInt(k.slice(8),10)+'</text>'}
-  EVTS.forEach(function(T,j){var o=dDiff(T.start,todayKey);if(o<0&&dDiff(T.end,todayKey)<0)return;if(o>=span)return;var xo=X(Math.max(0,o))+px/2,lab=T.league?String(T.name).replace(" championnat",""):T.name.replace(/^Tournoi (national )?(d')?/i,"");
-    s+='<line x1="'+xo+'" x2="'+xo+'" y1="'+(j%2?22:10)+'" y2="'+y+'" stroke="var(--fg)" stroke-width="1"/><text x="'+Math.min(w-4,Math.max(4,xo))+'" y="'+(j%2?18:6)+'" text-anchor="'+(xo<40?"start":xo>w-40?"end":"middle")+'" class="t-fg" style="font-size:11.5px;font-weight:700">'+esc(lab)+'</text>'});
+  /* noms des compétitions sur 3 hauteurs : jamais l'un sur l'autre, jamais barrés par le trait d'un voisin */
+  var LB=[];EVTS.forEach(function(T){var o=dDiff(T.start,todayKey);if((o<0&&dDiff(T.end,todayKey)<0)||o>=span)return;
+    var n=(T===obT?"★ ":"")+nomCourt(T.name).replace(" championnat","");LB.push({x:X(Math.max(0,o))+px/2,n:n,w:n.length*6.6+4})});
+  function pose(i){if(i===LB.length)return true;var b=LB[i];
+    for(var h=0;h<3;h++)for(var f=0;f<2;f++){b.h=h;b.f=f;b.a=f?b.x-b.w+2:b.x-2;b.b=b.a+b.w;if(b.a<0||b.b>w)continue;
+      if(LB.slice(0,i).every(function(c){return c.h===h?(b.a>c.b+4||c.a>b.b+4):c.h<h?(c.x<b.a-3||c.x>b.b+3):(b.x<c.a-3||b.x>c.b+3)})&&pose(i+1))return true}
+    return false}
+  if(!pose(0))LB.forEach(function(b,i){b.h=i%3;b.f=b.x+b.w>w?1:0});
+  LB.forEach(function(b){var yy=10+b.h*14;
+    s+='<line x1="'+b.x+'" x2="'+b.x+'" y1="'+(yy+4)+'" y2="'+y+'" stroke="var(--fg)" stroke-width="1"/><text x="'+(b.f?b.x+2:b.x-2)+'" y="'+yy+'" text-anchor="'+(b.f?"end":"start")+'" class="t-fg" style="font-size:11.5px;font-weight:700">'+esc(b.n)+'</text>'});
   s+='<path d="M'+(X(0)+px/2)+' '+(y+20)+' l-4 6 h8 z" fill="var(--fg)"/>';
   var tl=svg(w,y+40,s,"Frise jusqu'aux compétitions")+'<div class="legend"><span><i style="background:var(--light)"></i>préparation</span><span><i style="background:var(--awake)"></i>affûtage J-7</span><span><i style="background:var(--orange)"></i>compétition</span><span><i style="background:var(--teal)"></i>récupération</span></div>';
-  var rtT="Prochain tournoi : "+esc(nt.name.replace(/^Tournoi (de |du |des |d’)?/,"").replace(" championnat",""));sous(rtT,fmt(new Date(nt.start+"T12:00:00Z").getTime(),{weekday:"long",day:"numeric",month:"long"}).replace(/^./,function(x){return x.toUpperCase()})+(d0>0?" · J-"+d0:""));
+  var rtT="Prochain tournoi : "+esc(nomCourt(nt.name).replace(" championnat",""));sous(rtT,fmt(new Date(nt.start+"T12:00:00Z").getTime(),{weekday:"long",day:"numeric",month:"long"}).replace(/^./,function(x){return x.toUpperCase()})+(d0>0?" · J-"+d0:""));
   TB.ttop.push(card({key:"route",title:rtT,icon:"flag",sum:hero+'<h3>Ta route</h3>'+tl,more:'<h3 style="margin-top:0">Les prochaines semaines</h3>'+cycleStrip()+'<p class="small muted" style="margin:8px 0 0">Touche un jour pour l’ouvrir.</p>'}));
   }
   /* ----- enchaînement de week-ends de compétition : une ligne par semaine, jusqu'à la semaine de récupération ----- */
@@ -3506,7 +3494,7 @@ TB.suivi=[];
     for(var j=0;j<7;j++){
       var dk=dAdd(todayKey,j),pd=planOf(dk),pz=!!pauseOf(dk),cm=pz?null:Q.comp(dk),info=[],se=pz?null:Q.creneau(dk),ty=Q.type(dk),kd=pz||!pd?"repos":pd.kind,sk=!pz&&/^bad/.test(kd)&&!!((JR[dk]||{}).skip||(JR[dk]||{}).busy),ti=pz?"Pause":pd?pd.title:"Repos",ch=pz||!pd?0:pd.ch||0;
       if(j===0&&ad.conseil){ti="Repos conseillé";if(!loadByDay[dk])ch=0}
-      if(cm)info.push(cm.name.replace(/^Tournoi (de |du |des |d’)?/,"").replace(/ championnat/,""));
+      if(cm)info.push(nomCourt(cm.name).replace(/ championnat/,""));
       else if(!pz){if(ty!=="lib")info.push(ty==="eseo"?"ESEO":"Entreprise");if(se)info.push(REPAS.hm(se.s));else if(pd&&pd.opt&&!(j===0&&lvA==="red"))info.push("option : "+pd.opt.title.charAt(0).toLowerCase()+pd.opt.title.slice(1));if(pd&&pd.inc&&!sk)info.push(pd.fac?"facultatif":"à confirmer")}
       L7.push({dk:dk,kd:kd,ti:ti,sk:sk,inc:!pz&&!!(pd&&pd.inc)&&!sk&&ch>=1,info:info,ch:ch,comp:!!cm});
     }
@@ -3580,7 +3568,7 @@ TB.suivi=[];
       if(c.energie)ch.push(chip(EN[c.energie],c.energie==="plat"));
       if(c.souffle)ch.push(chip(SO[c.souffle],c.souffle==="court"));
       if(c.jambes)ch.push(chip(JA[c.jambes],c.jambes==="lourdes"||c.jambes==="crampes"));
-      var info=info0?[info0]:[];if(ps!=null)info.push("stress Garmin avant le match : "+ps);if(!nn(hv))info.push("VFC du matin : "+Math.round(hv)+" ms");
+      var info=info0?[info0]:[],cv=couche(k);if(cv!=null)info.push("couché la veille à "+hCouche(cv));if(ps!=null)info.push("stress Garmin avant le match : "+ps);if(!nn(hv))info.push("VFC du matin : "+Math.round(hv)+" ms");
       rows+='<div class="tday"><div class="th"><b>'+esc(nomCourt(T.name))+'</b> · '+esc(fmt(new Date(k+"T12:00:00Z").getTime(),{weekday:"short",day:"numeric",month:"short"}))+(e.match?' · 1er match '+esc(e.match):'')+'</div><div class="jchs">'+ch.join("")+'</div>'+(info.length?'<div class="small muted">'+esc(info.join(" · "))+'</div>':'')+(c.bien?'<div class="small"><b>Ce qui a marché :</b> '+esc(c.bien)+'</div>':'')+(c.change?'<div class="small"><b>À changer :</b> '+esc(c.change)+'</div>':'')+'</div>';
     }
     if(rows){var parts=rows.split('<div class="tday">');parts.slice(1).forEach(function(p){tdl.push('<div class="tday">'+p)})}
@@ -3589,7 +3577,7 @@ TB.suivi=[];
   blocks=tdl.slice(0,3).join("")+(tdl.length>3?'<details class="moredet inner"><summary>Voir les '+(tdl.length-3)+' jours précédents</summary>'+tdl.slice(3).join("")+'</details>':"");
   var insight=(hiN&&loN)?'<p class="facts" style="text-align:left;margin:10px 0 0">Pression forte (4 ou 5) : énergie à plat ou souffle court '+hiPlat+' fois sur '+hiN+' ; pression plus basse : '+loPlat+' fois sur '+loN+'. À confirmer sur plusieurs tournois.</p>':
     (nP?'':'<p class="facts" style="text-align:left;margin:10px 0 0">Note la pression (1 à 5) avant le premier match dans le journal du jour de match : après quelques jours, je la comparerai à ton énergie et au stress Garmin.</p>');
-  sous("Tes tournois",evs2.length+" passé"+(evs2.length>1?"s":"")+(vides?" · "+vides+" jour"+(vides>1?"s":"")+" à noter":" · ressenti, stress, VFC de chaque jour"));
+  sous("Tes tournois",evs2.length+" passé"+(evs2.length>1?"s":"")+(vides?" · "+vides+" jour"+(vides>1?"s":"")+" à noter":" · ressenti, coucher, VFC de chaque jour"));
   TB.suivi.push(card({key:"tourn",title:"Tes tournois",icon:"flag",sum:'<div class="tdays">'+blocks+'</div>'+insight}));
 })();
 
@@ -3752,6 +3740,22 @@ window.__gearStatus=gearStatus;
   var sum=out2.length?'<ul class="mlistu" style="padding-left:18px">'+out2.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul><p class="small muted" style="margin:10px 0 0">Calculé sur '+rows.length+' jours de tournoi : à prendre comme une tendance, qui se précise avec le temps.</p>':
     (rows.length>=4&&good.length>=2&&less.length>=2)?'<p class="small" style="margin:0;line-height:1.45"><b>'+good.length+' bons jours, '+less.length+' moins bons</b> : pas encore de différence nette.</p><p class="small muted" style="margin:8px 0 0;line-height:1.45">Pour comparer, il me faut au moins 2 jours mesurés de chaque côté. '+(function(){var v=rows.filter(function(x){return x.hrv==null}).length,t=rows.filter(function(x){return x.ps==null}).length,l=[];if(v)l.push("la VFC manque pour "+v+" jour"+(v>1?"s":"")+" (montre pas portée la nuit)");if(t)l.push("l’heure du premier match manque pour "+t+" jour"+(t>1?"s":""));return l.length?"Ici, "+l.join(", et ")+".":"Encore 2 ou 3 tournois et on y verra plus clair."})()+'</p>':
     '<p class="small" style="margin:0;line-height:1.45">Note le <b>résultat</b> de chaque jour de tournoi (carte « Jour de match »). À partir de 4 jours renseignés, dont au moins 2 bons et 2 moins bons résultats, je cherche ce qui ressemble à tes meilleurs jours : sommeil, VFC, stress avant le match, pression.</p><p class="small muted" style="margin:8px 0 0">Jours avec résultat : '+rows.length+' sur 4 (dont '+good.length+' bon'+(good.length>1?'s':'')+' et '+less.length+' moins bon'+(less.length>1?'s':'')+').</p>';
+  /* jambes le jour du match, selon l'heure du coucher la veille : un point par jour */
+  var JC=compJours().map(function(k){var c=compOf(k),m=couche(k);if(!c||c.matchs==="0"||m==null||!c.jambes)return null;
+      var T=EVTS.filter(function(x){return x.start<=k&&k<=x.end})[0];return {k:k,ok:c.jambes==="toniques",m:m,lg:!!(T&&T.league)}}).filter(Boolean),
+    to=JC.filter(function(x){return x.ok}),lo=JC.filter(function(x){return !x.ok});
+  if(to.length&&lo.length&&JC.length>=4){
+    var W=340,X0=78,X1=332,a0=Math.min(1350,Math.min.apply(null,JC.map(function(x){return x.m}))-15),a1=Math.max(1560,Math.max.apply(null,JC.map(function(x){return x.m}))+15),
+      X=function(m){return X0+(m-a0)/(a1-a0)*(X1-X0)},g="",S30=1470;
+    for(var hq=Math.ceil(a0/60)*60;hq<=a1;hq+=60)g+='<text x="'+X(hq).toFixed(1)+'" y="92" text-anchor="middle" class="t-mut" style="font-size:11.5px">'+(hq%1440?Math.floor(hq%1440/60)+" h":"minuit")+'</text>';
+    [["Toniques",to,20],["Lourdes",lo,56]].forEach(function(L){
+      g+='<text x="0" y="'+(L[2]+4)+'" class="t-fg" style="font-size:13px;font-weight:600">'+L[0]+'</text><line x1="'+X0+'" x2="'+X1+'" y1="'+L[2]+'" y2="'+L[2]+'" stroke="var(--line)" stroke-width="2"/>';
+      L[1].forEach(function(x){g+='<circle cx="'+X(x.m).toFixed(1)+'" cy="'+L[2]+'" r="7" fill="var(--fg)" fill-opacity=".82" stroke="var(--card)" stroke-width="2"><title>'+esc(shortDay(new Date(x.k+"T12:00:00Z").getTime())+" : couché à "+hCouche(x.m))+'</title></circle>'})});
+    g+='<line x1="'+X(S30).toFixed(1)+'" x2="'+X(S30).toFixed(1)+'" y1="4" y2="74" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 4"/>';
+    var tard=function(l){return l.filter(function(x){return x.m>S30}).length},seul=to.every(function(x){return x.lg})&&lo.every(function(x){return !x.lg});
+    sum+='<h3>Tes jambes et ton coucher de la veille</h3><div id="jambecou">'+svg(W,98,g,"Heure de coucher la veille, jours aux jambes toniques et jours aux jambes lourdes")+'</div>'+
+      '<p class="small" style="margin:8px 0 0;line-height:1.45">Un point = un jour de match. Pointillés : 0 h 30.<br>Jambes toniques : couché après 0 h 30 <b>'+tard(to)+' fois sur '+to.length+'</b>. Jambes lourdes : <b>'+tard(lo)+' fois sur '+lo.length+'</b>.</p>'+
+      '<p class="small muted" style="margin:6px 0 0;line-height:1.45">'+(seul?"À confirmer : tes jours toniques sont tous des journées de championnat, les autres des tournois, plus longs.":JC.length<10?"À confirmer : il faut une dizaine de jours pour conclure.":"Une tendance, pas une preuve.")+' Note tes jambes après chaque match et garde ta montre la nuit d’avant.</p>'}
   sous("Quand je performe",(function(){var n=rows.length;return n<4?n+" résultat"+(n>1?"s":"")+" noté"+(n>1?"s":"")+" sur 4 nécessaires":n+" résultats notés"})());
   TB.suivi.push(card({key:"perf",title:"Quand je performe",icon:"flag",sum:sum}));
 })();
@@ -4263,9 +4267,6 @@ function dayDetail(dk){
     return '<h3>'+esc(B.title)+(canTick?' <span class="chip'+(done.length===B.items.length?' green':done.length?' orange':'')+'" style="margin-left:4px">'+done.length+'/'+B.items.length+'</span>':'')+'</h3>'+
       (canTick?'<ul class="exo exock">'+B.items.map(function(i,ix){var on=done.indexOf(ix)>=0,LI=ldInfo(b,ix,dk);return '<li><button type="button" class="exb'+(on?' on':'')+'" data-exo="'+dk+'|'+b+'|'+ix+'" aria-pressed="'+on+'"><i aria-hidden="true"></i><span>'+esc(i)+'</span></button>'+(LI?ldHtml(LI,dk,b,ix):'')+'</li>'}).join("")+'</ul>'
         :'<ol class="exo">'+B.items.map(function(i,ix){var LI=ldInfo(b,ix,dk);return '<li>'+esc(i)+(LI?'<div class="ldrow"><span class="ldlab">Charge prévue : <b>'+esc(LI.step)+'</b></span></div>':'')+'</li>'}).join("")+'</ol>')+(B.note?'<p class="small muted" style="margin:0">'+esc(B.note)+'</p>':"")}
-  function testHtml(dk){var T=(JR[dk]||{}).tests||{},F=[["saut","Détente au mur","cm","1"],["navette","Navette 5-10-5","s","0.01"],["tractions","Tractions max","","1"]];
-    return '<div class="trackbox" style="margin-top:8px"><div class="jh" style="margin-top:0">Tes résultats</div>'+F.map(function(f){return '<label class="tfield"><span>'+f[1]+'</span><input type="text" inputmode="decimal" autocomplete="off" id="t-'+f[0]+'-'+dk+'" data-test="'+dk+'|'+f[0]+'" value="'+(T[f[0]]!=null?String(T[f[0]]).replace(".",","):"")+'" placeholder="–"><em>'+f[2]+'</em></label>'}).join("")+
-      '<button type="button" class="jchip" data-test-save="'+dk+'" style="margin-top:8px">Enregistrer les résultats</button></div>'}
   function ldHtml(LI,dk,b,ix){var F=[["easy","Trop facile"],["ok","Bien"],["hard","Trop dur"]];
     return '<div class="ldrow"><span class="ldlab">Charge : <b>'+esc(LI.step)+'</b> <span class="muted">· palier '+(LI.lv+1)+'/'+LI.count+'</span></span>'+
       '<div class="ldseg" role="group" aria-label="Ressenti de la charge">'+F.map(function(f){return '<button type="button" class="'+(LI.fb===f[0]?"on "+f[0]:"")+'" data-ld="'+dk+'|'+f[0]+'|'+b+':'+ix+'">'+f[1]+'</button>'}).join("")+'</div>'+
@@ -4276,7 +4277,7 @@ function dayDetail(dk){
       (isRenfo?'<p class="small muted" style="margin:8px 0 0">Coche les exercices au fur et à mesure. Dis si la charge était trop facile ou trop dure : la prochaine s\'ajuste.</p>':'')+'</div>';
   }
   if(blocks.length>1&&isRenfo)h+='<p class="small muted" style="margin:10px 0 0">Ordre conseillé : d\'abord le bloc de vitesse (frais), ensuite le renfo.</p>';
-  blocks.forEach(function(b){h+=blockHtml(b);if(b==="tests"&&canTick)h+=testHtml(dk)});
+  blocks.forEach(function(b){h+=blockHtml(b)});
   if(!blocks.length){
     if(/^bad|tournoi/.test(d.kind))h+='<p class="small" style="margin:10px 0 0">Avant de jouer : 10 minutes d\'échauffement.</p>';
     else if(d.kind==="repos"&&!blocks.length)h+='<p class="small muted" style="margin:10px 0 0">Jour de repos : sommeil, repas et marche douce.</p>';
@@ -4310,7 +4311,6 @@ SHEET.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;i
   var sk1=t.closest("[data-skip]");if(sk1){window.__jskip(sk1.getAttribute("data-skip"));return}
   var x=t.closest("[data-exo]"),y=t.closest("[data-exo-done]"),wl=t.closest("[data-ld]");
   if(wl){var ql=wl.getAttribute("data-ld").split("|");window.__jexo(ql[0],"ld",ql[1],ql[2]);return}
-  var ts=t.closest("[data-test-save]");if(ts){var tdk=ts.getAttribute("data-test-save"),vals={};SHEET.querySelectorAll('[data-test^="'+tdk+'|"]').forEach(function(inp){var v=parseFloat(String(inp.value).replace(",","."));if(isFinite(v)&&v>0)vals[inp.getAttribute("data-test").split("|")[1]]=v});window.__jexo(tdk,"tests",vals);return}
   if(x){var q=x.getAttribute("data-exo").split("|");window.__jexo(q[0],"exo",q[1],+q[2])}
   else if(y){var q2=y.getAttribute("data-exo-done").split("|");window.__jexo(q2[0],"done",q2[1])}});
 document.addEventListener("change",function(e){var t=e.target;if(!t||!t.id)return;if(t.id==="jnote")window.__jnote(t.value);if(t.id==="jmatch"||t.id.indexOf("jm-")===0)window.__jmatch(t.getAttribute("data-day"),t.value);if(t.id==="cmp-bien")window.__jcomptxt(t.getAttribute("data-day"),"bien",t.value);if(t.id&&t.id.indexOf("gd-")===0&&t.value)window.__jgear(t.getAttribute("data-geardate"),t.value);if(t.id==="goal-now")window.__jgoal("now",t.value);if(t.id==="goal-goal")window.__jgoal("goal",t.value);if(t.id==="goal-date")window.__jgoal("date",t.value);if(t.id==="cmp-change")window.__jcomptxt(t.getAttribute("data-day"),"change",t.value);if(t.id==="jdate")window.__jdate(t.value);});
