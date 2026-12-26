@@ -733,6 +733,9 @@ html.dark .rb.to+b{color:#2b1400}
 .ruban .dt{align-self:center;min-width:0;padding-left:4px}
 .ruban .dt b{font-size:17px;font-weight:600;line-height:1.25;display:block}
 .ruban .dt small{font-size:15px;font-weight:500}
+.ruban.enc{margin-top:4px}
+.ruban .dd small{font-size:13px;color:var(--muted)}
+.ruban.enc .drow{cursor:default;min-height:72px}
 .ruban .dgo{align-self:center;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);margin:0 5px 0 4px}
 .ruban .drow.bl .dt{background:var(--h);color:#fff;border-radius:16px;padding:10px 14px}
 .ruban .drow.bl .dt b{font-size:18px;font-weight:700}
@@ -815,7 +818,7 @@ html.dark .tabbar button[aria-selected="true"]::before{background:var(--green)}
 </div>
 <script>
 window.DATA = /*DATA*/null;
-window.__BUILD = "d84be8a-1798298340";   /* remplacé à la publication par le numéro de version (voir publish-app.yml) */
+window.__BUILD = "d9d0be5-1798300032";   /* remplacé à la publication par le numéro de version (voir publish-app.yml) */
 </script>
 <script id="repascore">
 /* Moteur des repas : UNE seule logique pour l'onglet Repas (page) et les notifications (repas_notify.js lit ce bloc).
@@ -895,6 +898,7 @@ function make(D){
   var SP=/badminton|\bbad\b|entra[iî]nement|renfo|sparring|v[eé]lo|course|corrida|muscu|natation|squash|tennis|\bfoot/i,NOT=/eseo|livret|entretien|coach/i;
   /* séance de la journée (la dernière) : annulée, elle ne compte plus ; « creneau » la donne quand même */
   function ses(dk){var E=JR[dk]||{};return E.skip||E.busy||paused(dk)||comp(dk)||(D.ROUGE===dk&&!E.go)?null:creneau(dk)}   /* ROUGE : jour de feu rouge, repos conseillé */
+  function incT(dk){return PG[dk]&&PG[dk].inc?PG[dk].fac?", facultatif":", à confirmer":""}
   function inc(dk){return !!(PG[dk]&&PG[dk].inc)}   /* bad de vacances, à confirmer */
   function creneau(dk){
     var r=R(dk),b=null;
@@ -950,7 +954,7 @@ function make(D){
     if(nt==="eseo"&&okT(CO[n1]))lim=Math.min(Math.max(lim,at(n1,CO[n1])-30*M),at(n1,"10:30"));   /* premier cours plus tard : plus de temps pour manger */
     if(nt==="lib"){low=rv+15*M;lim=low+90*M}else if(okT(wk))low=rv+20*M;else low=Math.max(low,Math.min(rv+15*M,lim-25*M));   /* à la maison : à ton réveil, quel qu'il soit */
     if(lim<low)lim=low;
-    if(o.off==="veille"){var fm=(JR[n1]||{}).match;low=lim=at(n1,okT(fm)?fm:"09:00")-180*M}
+    if(o.off==="veille")low=lim=rv+30*M;   /* veille de match : petit-déjeuner 30 minutes après le réveil, lui-même calé sur le premier match */
     var from=o.dEnd||o.dinEnd,goal=(s?C.cibB:C.cib)*H;
     o.goal=goal;o.pdType=nt;o.pdLow=low;o.pdLim=lim;o.lev=rv;
     o.pdAt=o.off?low:Math.max(low,Math.min(lim-25*M,Math.max(low,from+goal)));   /* 25 minutes pour manger avant de partir : le petit-déjeuner passe avant la longueur de la nuit */
@@ -962,12 +966,12 @@ function make(D){
     [180,"Petit-déjeuner","Riche en glucides, pauvre en graisses et en fibres : pain, flocons d’avoine, banane, miel, un œuf. 400 à 500 ml d’eau."],
     [105,"Départ","Sac : raquettes, grips, chaussures, 2 tenues, élastique d’épaule, boisson, collations. Arrivée 1 h 15 avant le match."],
     [75,"Trois minutes pour toi","Respire (4 secondes, puis 6), relis ta phrase dans l’appli. Joue le premier match comme le troisième : rien à prouver."],
-    [45,"Échauffement","25 minutes : cercles d’épaule, hanches, fentes marchées, jeu de pieds, smashs progressifs. Avant d’entrer : 3 grandes expirations."]];
+    [45,"Échauffement","25 minutes : cercles d’épaule, hanches, fentes marchées, jeu de pieds, smashs progressifs. Avant d’entrer : 3 grandes expirations. Lance « Badminton » sur ta montre."]];
   function hF(t){var x=hm(t);return x==="00:00"?"minuit":x.replace(/^0(\d)/,"$1").replace(":00"," h").replace(":"," h ")}
   function demain(dk){
     var n1=add(dk,1),c=comp(n1),s=ses(n1),J=JR[n1]||{};
     if(c)return "Demain : "+c.name+(okT(J.match)?", premier match à "+hF(at(n1,J.match))+", réveil à "+hF(at(n1,"00:00")+reveil(n1).m*M):". Indique l’heure du premier match dans l’appli, tes rappels en dépendent")+". Sac prêt ce soir, 3 minutes de respiration avant de dormir.";
-    var g=PG[n1];return "Demain : "+(s?(g&&/^bad/.test(g.kind)?g.title.toLowerCase():s.t==="Badminton"?"bad":"séance")+" à "+hF(s.s)+(inc(n1)?", à confirmer":""):g&&g.kind==="activation"?"activation, 20 minutes":"repos")+"."}
+    var g=PG[n1];return "Demain : "+(s?(g&&/^bad/.test(g.kind)?g.title.toLowerCase():s.t==="Badminton"?"bad":"séance")+" à "+hF(s.s)+incT(n1):g&&g.kind==="activation"?"activation, 20 minutes":"repos")+"."}
   function events(now,h){
     var out=[],end=now+(h||40)*H,d0=add(dkey(now),-1),nf=C.notif||{};
     function push(id,t,o){if(t>now+20000&&t<=end)out.push(Object.assign({id:id,at:t},o))}
@@ -980,7 +984,7 @@ function make(D){
         if(nf.soir&&!(E.comp&&(E.comp.energie||E.comp.jambes||E.comp.resultat)))push("so-"+tag,at(dk,"20:00"),{title:"Ta journée de match en 20 secondes",msg:"Résultat, énergie, jambes, souffle : c’est ce qui règle ta récupération. "+au+".",tags:["badminton"],prio:3});
         continue}
       /* le matin : remplacé par le feu du jour dès que la nuit est synchronisée (même identifiant, voir notify.py) */
-      if(nf.matin&&!(HIST[dk]||{}).notif){var ip=idee("pdg",dk,C),ti=n.ses?(g&&/^bad/.test(g.kind)?g.title:n.ses.t==="Badminton"?"Bad":"Séance")+" à "+hF(n.ses.s)+(inc(dk)?", à confirmer":""):g&&g.kind==="activation"?"Activation, 20 minutes":"Jour de repos";
+      if(nf.matin&&!(HIST[dk]||{}).notif){var ip=idee("pdg",dk,C),ti=n.ses?(g&&/^bad/.test(g.kind)?g.title:n.ses.t==="Badminton"?"Bad":"Séance")+" à "+hF(n.ses.s)+incT(dk):g&&g.kind==="activation"?"Activation, 20 minutes":"Jour de repos";
         push("mt-"+tag,lev+20*M,{title:ti,msg:(y.off||y.pd?"":"Petit-déjeuner "+(y.pdAt-lev>35*M?"vers "+hF(y.pdAt):"maintenant")+" : "+ip.t.toLowerCase()+". ")+"Ouvre l’appli pour voir ton feu du jour.",tags:["sunrise"],prio:3})}
       if(!y.off&&nf.pd&&!y.pd&&(loin||!nf.matin)){var iq=idee("pdg",dk,C);push("rp-"+add(dk,-1).replace(/-/g,"")+"-pd",y.pdAt,{title:"Petit-déjeuner possible",msg:iq.t+"."+(y.pdType==="lib"?" À ta faim.":" À la maison jusqu’à "+hF(y.pdLim)+"."),tags:["sunrise"],prio:3})}
       if(n.ses&&nf.coll&&!r.co){var ic=idee("coll",dk,C);push("rp-"+tag+"-coll",n.coll,{title:inc(dk)?"Tu joues à "+hF(n.ses.s)+" ?":"Collation : "+(n.ses.t==="Badminton"?"bad":"séance")+" à "+hF(n.ses.s),msg:inc(dk)?"Si oui, prends ta collation maintenant : "+ic.t.charAt(0).toLowerCase()+ic.t.slice(1)+". Réponds dans l’appli : ton dîner et tes rappels suivront.":ic.t+". Bois aussi un grand verre d’eau.",tags:["banana"],prio:4})}
@@ -990,7 +994,7 @@ function make(D){
         if(av)push("so-"+tag,Math.min(bd.at-20*M,Math.max(n.dinEnd+10*M,at(dk,"21:30"))),{title:"Ta séance et ton dîner : 10 secondes",msg:"Effort ressenti et fin du dîner : ton feu et ton petit-déjeuner de demain en dépendent. "+au+". "+demain(dk),tags:["memo"],prio:3});
         else push("so-"+tag,bd.at-45*M,{title:au,msg:demain(dk)+" Écrans coupés, lumière basse, chambre fraîche.",tags:["crescent_moon"],prio:3})}}
     return out.sort(function(a,b){return a.at-b.at})}
-  return {inc:inc,C:C,R:R,CO:CO,JO:JO,D:D,WK:WK,night:night,ses:ses,creneau:creneau,reveil:reveil,levHab:levHab,coucher:coucher,hF:hF,type:type,comp:comp,paused:paused,events:events,lowEnergy:lowEnergy,WHY:WHY}}
+  return {inc:inc,incT:incT,C:C,R:R,CO:CO,JO:JO,D:D,WK:WK,night:night,ses:ses,creneau:creneau,reveil:reveil,levHab:levHab,coucher:coucher,hF:hF,type:type,comp:comp,paused:paused,events:events,lowEnergy:lowEnergy,WHY:WHY}}
 /* les dates lues par le script de l'iPhone (calendar.json) ou, à défaut, celles de jours.json : la plus récente l'emporte */
 function jours(cal,fic){var a=cal&&cal.jours,b=fic&&(fic.eseo||fic.sorties)?fic:null;var r=a&&b?(String(a.updatedAt||"")>=String(b.updatedAt||"")?a:b):a||b||null;
   /* vac : vacances scolaires (les bads y sont « à confirmer ») ; annules : bads retirés par Claude à la demande de Cyprien. L'iPhone ne les connaît pas : ils viennent toujours de jours.json */
@@ -1008,8 +1012,9 @@ function maj(t){return t.toLowerCase().replace(/[a-zà-ÿ]+/g,function(w){return
 function nom(t){
   t=String(t||"").trim();var m=/^J\s*(\d+)\s*[-–:]?\s*([RND]\d)\b/i.exec(t);if(m)return "J"+m[1]+" championnat "+m[2].toUpperCase();
   if(/play-?off/i.test(t)){m=/\b([RND]\d)\b/i.exec(t);return "Play-offs"+(m?" "+m[1].toUpperCase():"")}
-  var x=t.replace(/^PD\w+\s*-\s*/i,"").replace(/\(.*?\)/g," ").replace(/\s+/g," ").trim();
-  m=/tournoi.*?\s(de|du|des|d['’])\s*(.+)$/i.exec(x);if(m){var d=m[1].toLowerCase();return "Tournoi "+(d[0]==="d"&&/['’]/.test(d)?"d’":d+" ")+maj(m[2])}
+  var x=t.replace(/^PD\w+\s*-\s*/i,"").replace(/\(.*?\)/g," ").replace(/^\s*\d+\s*-?\s*(?:i?[eè]mes?|e|[eè]re?|er)\s+(?=tournoi)/i,"").replace(/\b(?:national|nationaux|s[eé]niors?|jeunes|v[eé]t[eé]rans?)(?=\s|$)/gi," ").replace(/\bL\s+(?=[A-ZÀ-Ý]{3})/g,"L'").replace(/\s+/g," ").trim();
+  m=/tournoi.*?\s(de|du|des|d['’])\s*(.+)$/i.exec(x);if(m){var d=m[1].toLowerCase();return ("Tournoi "+(d[0]==="d"&&/['’]/.test(d)?"d’":d+" ")+maj(m[2])).replace(/ de L['’](?=\S)/," de l’")}
+  m=/^tournoi\s+(.+)$/i.exec(x);if(m)return ("Tournoi de "+maj(m[1])).replace(/ de L['’](?=\S)/," de l’");
   return x||"Tournoi"}
 function ligue(t){return /championnat|interclub|play-?off|\b[RND][123]\b/i.test(t)}
 /* tournois du plan et de l'agenda, sans doublon ; « Où es-tu aujourd'hui ? » corrige un jour à la main */
@@ -1026,6 +1031,10 @@ function tournois(o){
 var BM={"6":["renfoA","Renfo A","Jambes, hanches et mollets, 40 min.",["renfoA","explo"]],"0":["velo","Vélo","45 min à 1 h en zone 2 (125 à 145 bpm).",null],"1":["renfoB","Renfo B","Haut du corps, tronc et prévention, 40 min.",["renfoB","smash"]]};
 function le(n){return /^tournoi/i.test(n)?"le t"+n.slice(1):/^J\d/.test(n)?"la "+n.replace(" championnat"," de championnat"):/^play/i.test(n)?"les p"+n.slice(1):n}
 function bas(t){return t.charAt(0).toLowerCase()+t.slice(1)}
+/* enchaînement : au moins 3 compétitions séparées de 9 jours au plus. Entre deux, le bad du milieu devient facultatif ; la semaine d'après est légère */
+function enchainements(T){
+  var out=[],g=[];function ferme(){if(g.length>=3)out.push({de:g[0].start,a:g[g.length-1].end,T:g.slice(),jours:g.reduce(function(n,x){return n+Math.round((Date.parse(x.end)-Date.parse(x.start))/864e5)+1},0)});g=[]}
+  T.slice().sort(function(a,b){return a.start<b.start?-1:1}).forEach(function(x){var z=g[g.length-1];if(z&&Math.round((Date.parse(x.start)-Date.parse(z.end))/864e5)>9)ferme();g.push(x)});ferme();return out}
 function option(p0,dk){
   if(p0&&/^(renfo|velo|course)/.test(p0.kind))return {kind:p0.kind,title:p0.title,text:p0.text,blocks:p0.blocks||null,dose:p0.dose||null};
   if(p0&&p0.kind!=="tournoi")return null;var b=BM[String(P.dow(dk))];return b?{kind:b[0],title:b[1],text:b[2],blocks:b[3],dose:null}:null}
@@ -1041,7 +1050,7 @@ function build(o){
   for(var i=-75;i<=75;i++){
     var dk=P.add(o.today,i),p0=B[dk]||null,t=tour(dk),c=t?null:Q.creneau(dk),d;
     if(!t&&p0&&!(o.EV||[]).length)c=/^bad/.test(p0.kind)?c||{t:"Badminton",hab:true}:null;   /* aucun agenda envoyé : le plan fait foi */
-    if(i<0&&p0){days.push(/^(renfo|velo|course)/.test(p0.kind)?repos(dk,option(p0,dk),p0.text):inc(p0)?Object.assign({},p0,{inc:true}):p0);continue}
+    if(i<0&&p0&&!t){days.push(/^(renfo|velo|course)/.test(p0.kind)?repos(dk,option(p0,dk),p0.text):inc(p0)?Object.assign({},p0,{inc:true}):p0);continue}
     if(t)d={date:dk,kind:"tournoi",title:t.league?"Championnat":"Tournoi",text:t.name+"."};
     else{
       var av=ecart(dk,1),ap=ecart(dk,-1);
@@ -1056,12 +1065,17 @@ function build(o){
       else d=repos(dk,(av&&av.n<=3)||(ap&&ap.n<=2)?null:option(p0,dk),ap&&ap.n===1?"Repos complet après "+le(ap.T.name)+". Mobilité 15 min, coucher tôt.":null)}
     if(inc(d))d.inc=true;
     days.push(d)}
-  return {PLAN:Object.assign({},o.PLAN,{tournaments:T,next:null,days:days}),Q:Q}}
+  var EN=enchainements(T);
+  EN.forEach(function(e){
+    for(var i=1;i<e.T.length;i++){var L=days.filter(function(d){return d.date>e.T[i-1].end&&d.date<e.T[i].start&&/^bad/.test(d.kind)&&!(o.JR[d.date]||{}).skip&&!(o.JR[d.date]||{}).busy});
+      if(L.length>=3)L.slice(1,-1).forEach(function(d){if((o.JR[d.date]||{}).joue)return;d=days[days.indexOf(d)]=Object.assign({},d);d.inc=true;d.fac=true;d.text="Entre deux week-ends de compétition, deux bads suffisent. Viens seulement si tes jambes sont fraîches."})}
+    days.forEach(function(d){if(d.kind==="bad"&&d.date>=o.today&&d.date>e.a&&d.date<=P.add(e.a,7)){d.kind="bad_leger";d.title="Bad léger";d.text="Semaine de récupération après "+e.T.length+" week-ends de compétition : 80 % au maximum."}})});
+  return {PLAN:Object.assign({},o.PLAN,{tournaments:T,enchainements:EN,next:null,days:days}),Q:Q}}
 /* charge prévue (ch) et dosage : sur 7 jours glissants, les séances de bad restent sous la limite ; au-delà, « Bad » devient « Bad léger ».
    x = {today, seance: charge d'une séance normale, limite, fait: {date: charge mesurée}, saute: fonction(date)} ; les tournois ne comptent pas dans la limite */
 function doser(days,x){
   var D={},cb=x.seance||95;days.forEach(function(d){D[d.date]=d});
-  var F={"tournoi":2.2,"bad":1,"bad_leger":.55,"bad_technique":.45,"activation":.15};
+  var F={"tournoi":1.65,"bad":1,"bad_leger":.55,"bad_technique":.45,"activation":.15};
   days.forEach(function(d){
     if(d.date<x.today)return;
     var c=(F[d.kind]||0)*cb,f=x.fait[d.date]||0;
@@ -1080,7 +1094,7 @@ function compte(days,o){
     if(d.inc&&!m&&E.done!=="oui"&&E.done!=="partiel")return;   /* vacances : pas confirmé, pas joué, donc pas manqué */
     s.prevu++;if(m||E.done==="oui")s.fait++;else if(E.done==="partiel")s.part++;else s.rate++});
   return s}
-return {build:build,doser:doser,compte:compte,tournois:tournois,nom:nom,le:le};
+return {build:build,doser:doser,compte:compte,tournois:tournois,enchainements:enchainements,nom:nom,le:le};
 })();
 if(typeof window!=="undefined"){window.REPAS=REPAS;window.PROG=PROG}
 </script>
@@ -1237,7 +1251,7 @@ function dayList(Q,S){
       b=(x.done?'<label class="tfield rpf"><span>Heure</span><input type="time" id="rp-pd" data-rpt="pd|'+S.eve+'" value="'+P.hm(Y.pd)+'"></label>'+btn("pdx","Annuler",null,"linkbtn"):btn("pd","Je prends mon petit-déjeuner",null,"rpgo2"))+ideaH("pdg",S.eve,C)+(Y.pdType==="lib"?"":'<p class="rpi muted small">Pas eu le temps chez toi ? Emporte une banane, un skyr et du pain, puis prends un déjeuner plus copieux.</p>')}
     else if(x.k==="dej"){sub=N.ses?"Avec des féculents":"Complet, à ta faim";b='<p class="rpi">Une part de protéines (poulet, thon, œufs), des légumes, et des féculents '+(N.ses?"en bonne quantité : pâtes, riz, pommes de terre ou pain.":"selon ta faim.")+'</p>'}
     else if(x.k==="coll"){sub=x.done?"Prise":esc(P.idee("coll",S.eve,C).t);b=btn("co",x.done?"Annuler":"Collation prise",null,x.done?"linkbtn":"rpgo2")+ideaH("coll",S.eve,C)}
-    else if(x.k==="ses"){sub=(Q.inc(S.eve)?"À confirmer":"Fin vers "+P.hm(N.ses.e))+(N.ses.hab?" (créneau habituel)":"");b='<p class="rpi">Bois pendant la séance. Si elle dépasse 1 h 15, une boisson sucrée ou une banane aide à tenir jusqu’au bout.</p><p class="rpi muted small">L’heure a changé ? Utilise « Adapter ma journée » juste en dessous.</p>'}
+    else if(x.k==="ses"){sub=(Q.inc(S.eve)?Q.incT(S.eve).slice(2).replace(/^./,function(x){return x.toUpperCase()}):"Fin vers "+P.hm(N.ses.e))+(N.ses.hab?" (créneau habituel)":"");b='<p class="rpi">Bois pendant la séance. Si elle dépasse 1 h 15, une boisson sucrée ou une banane aide à tenir jusqu’au bout.</p><p class="rpi muted small">L’heure a changé ? Utilise « Adapter ma journée » juste en dessous.</p>'}
     else{sub=x.done?"Fini"+(N.off?"":" · petit-déjeuner "+(N.pdType==="lib"?"à ton réveil":"vers "+P.hm(N.pdAt))):N.ses?N.cui+" min après la séance":N.off?"Sans objectif ce soir":"À ta faim";
       b=(x.done?'<label class="tfield rpf"><span>Fini à</span><input type="time" id="rp-fin" data-rpt="fin|'+S.eve+'" value="'+P.hm(N.dEnd)+'"></label>'+btn("finx","Annuler",null,"linkbtn"):btn("fin","J’ai fini de dîner",null,"rpgo2"))+ideaH(N.tard?"tard":"din",S.eve,C)}
     return row(x.k,st,x.n,sub,P.hm(x.t),b,rbn)}}
@@ -1247,7 +1261,7 @@ function adapt(Q,S){
   h+='<div class="jh" style="margin-top:4px">Où es-tu aujourd’hui ?</div><div class="seg rps4">'+["ent","eseo","lib","match"].map(function(k){return btn("t|"+dk+"|"+k,TYN[k],T===k,"")}).join("")+'</div>';
   if(!N.comp){
     h+='<div class="jh">Séance</div>';
-    if(N.ses){h+='<p class="rpi" style="margin:0 0 8px"><b>'+esc(N.ses.t)+' de '+P.hm(N.ses.s)+' à '+P.hm(N.ses.e)+(Q.inc(S.eve)?', à confirmer':'')+'</b></p><div class="jchips">'+btn("fin+|15","+ 15 min")+btn("fin+|30","+ 30 min")+(N.ses.tard?btn("finh|"+N.ses.tard,"Jusqu’à "+esc(N.ses.tard.replace(":00"," h"))):"")+(r.fin&&!N.ses.add?btn("finh|","Heure prévue"):"")+btn(N.ses.add?"sesx":"skip",N.ses.add?"Retirer":"Je ne peux pas y aller")+'</div>'}
+    if(N.ses){h+='<p class="rpi" style="margin:0 0 8px"><b>'+esc(N.ses.t)+' de '+P.hm(N.ses.s)+' à '+P.hm(N.ses.e)+Q.incT(S.eve)+'</b></p><div class="jchips">'+btn("fin+|15","+ 15 min")+btn("fin+|30","+ 30 min")+(N.ses.tard?btn("finh|"+N.ses.tard,"Jusqu’à "+esc(N.ses.tard.replace(":00"," h"))):"")+(r.fin&&!N.ses.add?btn("finh|","Heure prévue"):"")+btn(N.ses.add?"sesx":"skip",N.ses.add?"Retirer":"Je ne peux pas y aller")+'</div>'}
     else h+=(E.skip||E.busy?'<p class="rpi" style="margin:0 0 8px">Bad annulé aujourd’hui.</p><div class="jchips">'+btn("skip","Rétablir ce bad")+'</div>':'<div class="rpadd"><input type="time" id="rp-s" value="19:00" aria-label="Début de la séance"><span>à</span><input type="time" id="rp-e" value="20:30" aria-label="Fin de la séance">'+btn("ses","Ajouter")+'</div>');
     if(N.ses)h+='<div class="jh">Ton dîner après la séance</div><div class="seg">'+[[30,"Déjà prêt<small>30 min</small>"],[45,"Je cuisine<small>45 min</small>"],[60,"Plus long<small>1 h</small>"]].map(function(c){return btn("cui|"+c[0],c[1],N.cui===c[0],"")}).join("")+'</div>';
     h+='<div class="jh">Ce soir</div><div class="jchips">'+btn("off","Resto, soirée, pas envie : aucun objectif",N.off==="libre")+'</div>'}
@@ -1654,7 +1668,7 @@ function statusAt(t,C){
   if(cover==null)return {ok:false,why:"aucune séance"};
   var w=[];
   for(var i=0;i<7;i++){var b=t-i*7*DY,a=b-7*DY,s=0,n=0;
-    SSx.forEach(function(x){if(x.s>a&&x.s<=b){s+=x.l;n++}});
+    SSx.forEach(function(x){if(x.s>a&&x.s<=b&&(i===0||!x.tour)){s+=x.l;n++}});   /* l'habitude se calcule hors tournois ; les 7 derniers jours les comptent */
     w.push({a:a,b:b,sum:s,n:n,covered:a>=cover})}
   var acute=w[0].sum,prev=w.slice(1).filter(function(c){return c.covered});
   if(prev.length<3)return {ok:false,why:"moins de 4 semaines de séances disponibles",w:w};
@@ -1712,6 +1726,12 @@ function statusAt(t,C){
 
 /* ---------- programme : plan, agenda, journal et tournois réunis (voir PROG) ; tout le reste de la page lit PLAN ---------- */
 PLAN=PROG.build({PLAN:PLAN,JR:JR,EV:EV,JOURS:DATA.jours||null,HIST:HIST,today:dkey(NOW)}).PLAN;
+/* ressenti de match : noté le lendemain, il appartient au dernier jour du tournoi. UNE seule lecture (compOf), partout */
+function nomCourt(n){return String(n).replace(/^Tournoi (national )?(de (?!l’)|du |des |d’|d')?/i,"").replace(/^de l’/,"l’").replace(/^./,function(x){return x.toUpperCase()})}
+function jourMatch(k){return (PLAN.tournaments||[]).some(function(T){return T.start<=k&&k<=T.end})}
+function compDe(k){return !jourMatch(k)&&jourMatch(REPAS.add(k,-1))?REPAS.add(k,-1):k}   /* le jour où ranger ce qui est noté ce jour-là */
+function compOf(k){if(compDe(k)!==k)return null;var n=REPAS.add(k,1),c=(JR[k]||{}).comp,d=jourMatch(k)&&!jourMatch(n)?(JR[n]||{}).comp:null;return c||d?Object.assign({},d||{},c||{}):null}
+function compJours(){var o={};Object.keys(JR).forEach(function(k){if((JR[k]||{}).comp)o[compDe(k)]=1});return Object.keys(o).sort()}
 function planOf(dk){return PLAN.days.filter(function(x){return x.date===dk})[0]||null}
 var RQC=null,RQZ;
 function RQ(){if(RQC&&RQZ===ROUGE)return RQC;RQZ=ROUGE;return RQC=REPAS.make({JR:JR,EV:EV,TOURS:PLAN.tournaments,JOURS:DATA.jours||null,HIST:HIST,WAKE:getMyWake(),DAYS:PLAN.days,ROUGE:ROUGE})}
@@ -1730,6 +1750,21 @@ var LBL={green:"Vert",orange:"Orange",red:"Rouge"};
 var TODAY = (HIST[dkey(NOW)]) || S.today || {};
 var HRV = !nn(TODAY.hrv)?TODAY.hrv:(S.morning||{}).hrv, SLP = !nn(TODAY.sleepScore)?TODAY.sleepScore:(S.morning||{}).sleep;
 var LEGSADJ={fresh:-6,ok:0,heavy:12};
+/* ---------- tournois joués sans lancer la montre : charge estimée d'après les matchs notés (3 par défaut), complétée si la montre n'en a vu qu'une partie ---------- */
+var MATCH_L=55;   /* un match = un peu plus d'une demi-heure de bad intense ; repère : une séance normale fait environ 95 */
+(function(){
+  var B=function(l){return l<(P.b1||100)?(P.h1||12):l<(P.b2||200)?(P.h2||24):l<(P.b3||300)?(P.h3||36):(P.h4||48)},CH=P.chain==null?.5:P.chain,t0=S.sessionsFrom?new Date(S.sessionsFrom).getTime():null,tk=dkey(NOW),n0=SS.length;
+  (PLAN.tournaments||[]).forEach(function(T){for(var k=T.start,i=0;k<=T.end&&k<=tk&&i<15;k=REPAS.add(k,1),i++){
+    var c=compOf(k)||{},n=c.matchs!=null?+c.matchs:null,vu=0;if(n===0||(k===tk&&n==null)||(t0&&REPAS.at(k,"12:00")<t0))continue;
+    SS.forEach(function(x){if(!x.est&&dkey(x.s)===k)vu+=x.l||0});if(n==null&&vu>0)continue;
+    var l=Math.round((n==null?3:n)*MATCH_L-vu),m0=(JR[k]||{}).match,a=REPAS.at(k,REPAS.okT(m0)?m0:"09:30"),b=a+(n==null?3:n)*75*6e4;if(l<=20)continue;
+    if(b>NOW)b=NOW;SS.push({n:"Tournoi (estimé)",s:a,e:b,r:b+B(l)*H,l:l,h:B(l),est:true})}});
+  SS.forEach(function(x){if(jourMatch(dkey(x.s)))x.tour=true});
+  if(SS.length===n0)return;SS.sort(function(x,y){return x.s-y.s});
+  SS.forEach(function(x,i){var p=SS[i-1];if(p&&p.r>x.e&&(x.est||p.est)){var plus=(p.r-x.e)/H*CH;x.h+=plus;x.r+=plus*H}});
+  var z=SS[SS.length-1];if(z.est){var adj=(!nn(HRV)&&HRV<P.hrvLow?(P.hrvPlus||12):0)+(!nn(SLP)&&SLP<P.sleepLow?(P.sleepPlus||6):0)-(!nn(HRV)&&!nn(SLP)&&HRV>=(P.hrvGood||50)&&SLP>=(P.sleepGood||75)?(P.bonus||6):0)+(LEGSADJ[S.legsApplied||"ok"]||0);
+    z.r=Math.max(z.e,z.r+adj*H);z.h=(z.r-z.e)/H}
+})();
 var JT=JR[dkey(NOW)]||{}, tagsT=JT.tags||[], painT=JT.pain||[];
 var lastS=SS.length?SS[SS.length-1]:null;
 if(lastS&&JT.legs){
@@ -1828,13 +1863,16 @@ var LW=(function(){
   var h=ST.hab,lo=0.8,hi=1.3,pLo=1.0,pHi=1.2,ctx="normal";
   if(ST.taper){ctx="taper";if(ST.daysToTour<=2){lo=0.35;hi=0.7}else{lo=0.5;hi=0.85}pLo=null;pHi=null}
   else if(ST.body==="bad"){ctx="tired";hi=1.0;pLo=null;pHi=null}
-  var rec=SS.filter(function(x){return x.s>NOW-28*DAY&&x.s<=NOW&&x.l>20}).map(function(x){return x.l});
+  var rec=SS.filter(function(x){return !x.tour&&x.s>NOW-28*DAY&&x.s<=NOW&&x.l>20}).map(function(x){return x.l});
   var sess=rec.length>=3?median(rec):null;
   /* le plancher de la limite : une séance normale et deux légères par semaine, sinon la limite descendrait toute seule après chaque coupure */
   var a=ST.acute,lov=h*lo,hiv=Math.max(h*hi,ctx==="taper"||!sess?0:sess*2.1),red=Math.max(ctx==="taper"?h*1.1:h*1.5,hiv*1.15);
   var pos=a<lov?"under":a<=hiv?"in":a<red?"high":"over";
   var drop2=0,dropDay=null;SS.forEach(function(x){if(x.s>NOW-7*DAY&&x.s<=NOW-5*DAY){drop2+=x.l;if(!dropDay)dropDay=x.s}});
-  return {h:h,lo:lo,hi:hi,pLo:pLo,pHi:pHi,lov:lov,hiv:hiv,red:red,a:a,pos:pos,ctx:ctx,sess:sess,drop2:drop2,dropDay:dropDay};
+  /* part des tournois dans ces 7 jours : si c'est elle seule qui dépasse, c'est normal, pas une surcharge d'entraînement */
+  var tr=0;SS.forEach(function(x){if(x.tour&&x.s>NOW-7*DAY&&x.s<=NOW)tr+=x.l||0});
+  if(tr>0&&(pos==="over"||pos==="high")&&a-tr<=hiv)pos="tour";
+  return {tr:tr,h:h,lo:lo,hi:hi,pLo:pLo,pHi:pHi,lov:lov,hiv:hiv,red:red,a:a,pos:pos,ctx:ctx,sess:sess,drop2:drop2,dropDay:dropDay};
 })();
 window.__LW=LW;window.__ST=ST;
 /* charge prévue des séances à venir, tenue sous ta limite de la semaine */
@@ -1897,7 +1935,7 @@ else if(RP&&ad.mult!=null&&ad.mult>RP.pct&&!/tournoi/.test((planDay||{}).kind||"
 
 /* ---------- événements du calendrier ---------- */
 var evs = EV.map(function(e){return {t:e.title,s:new Date(e.start).getTime(),e:new Date(e.end).getTime(),allDay:!!e.allDay,cal:e.calendar}}).sort(function(a,b){return a.s-b.s});
-var SPORT=/bad|sport|tournoi|match|entra[iî]n|cr[eé]neau|renfo|v[eé]lo|course|musculation|natation|foot|tennis|squash/i;
+var SPORT=/\bbad(?:minton)?\b|\bsport|tournoi|\bmatch|entra[iî]n|cr[eé]neau|renfo|v[eé]lo|course|musculation|natation|foot|tennis|squash/i;
 function evAdvice(e){
   if(e.allDay||e.e<NOW||!SPORT.test(e.t))return null;
   var p=pctAt(e.s),lv=lvlOf(p);
@@ -1955,7 +1993,7 @@ function freshChart(){
   var pts=[],i=0;for(t=t0;t<=t1;t+=H/2,i++)pts.push(X(t).toFixed(1)+","+Y(vals[i]).toFixed(1));
   s+='<polygon points="'+X(t0)+","+Y(0)+" "+pts.join(" ")+" "+X(t1)+","+Y(0)+'" fill="var(--accent)" opacity=".13"/>';
   s+='<polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round" points="'+pts.join(" ")+'"/>';
-  SS.forEach(function(x){if(x.e>t0&&x.s<t1){var a=Math.max(L,X(x.s)),b=Math.min(w-R,X(x.e));s+='<rect x="'+a+'" y="'+(h-B-6)+'" width="'+Math.max(3,b-a)+'" height="6" rx="2" fill="var(--deep)" opacity=".7"/>'}});
+  SS.forEach(function(x){if(!x.est&&x.e>t0&&x.s<t1){var a=Math.max(L,X(x.s)),b=Math.min(w-R,X(x.e));s+='<rect x="'+a+'" y="'+(h-B-6)+'" width="'+Math.max(3,b-a)+'" height="6" rx="2" fill="var(--deep)" opacity=".7"/>'}});
   evs.forEach(function(e){if(!e.allDay&&e.s>NOW&&e.s<t1){s+='<line x1="'+X(e.s)+'" x2="'+X(e.s)+'" y1="'+T+'" y2="'+(h-B)+'" stroke="var(--orange)" stroke-dasharray="3 3"/>'}});
   var nx=X(NOW),ny=Y(remNow),rt=nx>w-R-90;
   s+='<line x1="'+nx+'" x2="'+nx+'" y1="'+T+'" y2="'+(h-B)+'" stroke="var(--fg)" stroke-width="1.4"/><circle cx="'+nx+'" cy="'+ny+'" r="4" fill="var(--bg)" stroke="var(--fg)" stroke-width="2"/><text class="t-fg" x="'+(nx+(rt?-7:7))+'" y="'+Math.max(T-2,ny-7)+'" text-anchor="'+(rt?"end":"start")+'" style="font-weight:700;font-size:11.5px">maintenant : '+(remNow<0.5?"récupéré":hTxt(remNow))+'</text>';
@@ -2235,6 +2273,7 @@ function lwVerdict(){
     t=L.ctx==="taper"?"Dans ta fenêtre d'affûtage ("+win+") : c'est exactement ce qu'il faut pour arriver frais.":
       (L.sess&&m<L.sess*0.6?"En haut de ta fenêtre ("+win+") : garde le programme, pas de séance en plus.":
       "Dans ta fenêtre ("+win+")"+(L.pLo&&L.a>=L.h*L.pLo&&L.a<=L.h*L.pHi?", dans la zone où tu progresses":"")+". Marge avant d'en sortir : "+r(m)+(L.sess?" ("+lwSessions(m)+")":"")+".")}
+  else if(L.pos==="tour"){lv="orange";t="Charge de "+r(L.a)+", dont "+r(L.tr)+" de compétition : c’est normal après un tournoi. Garde des bads légers et dors bien cette semaine."}
   else {lv=L.pos==="over"?"red":"orange";
     t=(L.pos==="over"?"Nettement au-dessus de ta fenêtre ("+win+") : la fatigue et le risque de blessure montent. Un à deux jours légers.":
       (L.ctx==="taper"?"Trop chargé pour un affûtage ("+win+") : allège les prochaines séances pour arriver frais.":
@@ -2286,6 +2325,7 @@ else if(ad.annule)vTitle="Séance annulée, récupère";
 else if(ad.conseil)vTitle="Laisse passer la séance";
 else if(ad.mult==null||ad.mult===0)vTitle=lvA==="red"?"Repos aujourd’hui":lvA==="orange"?"Journée tranquille":"Pas de séance aujourd’hui";
 else if(planDay&&planDay.kind==="activation")vTitle="Active-toi, puis repose-toi";
+else if(INC&&planDay.fac)vTitle="Bad facultatif ce soir";
 else if(INC)vTitle=lvA==="green"?"Bad à confirmer":"Bad à confirmer, en allégé";
 else if(lvA==="green")vTitle=ad.mult<100?"Séance légère prévue":"Entraîne-toi normalement";
 else if(lvA==="orange")vTitle="Entraîne-toi, mais allégé";
@@ -2314,7 +2354,7 @@ function miniRing(pct,col){var r=17,c=2*Math.PI*r,p=Math.max(0,Math.min(100,pct|
 function miniR(l,v,s,pct){return '<div class="mini"><small>'+l+'</small><b>'+v+'</b><i><u style="width:'+Math.max(4,Math.min(100,Math.round(pct||0)))+'%"></u></i></div>'}
 var hr_slP=nn(TODAY.sleepSec)?0:TODAY.sleepSec/(8*3600)*100,hr_slC=nn(TODAY.sleepSec)?"var(--line)":(!nn(heroSc)?(heroSc>=75?"var(--green)":heroSc>=60?"var(--orange)":"var(--red)"):(TODAY.sleepSec>=7*3600?"var(--green)":TODAY.sleepSec>=6.5*3600?"var(--orange)":"var(--red)"));
 var hr_hvP=(nn(HRV)||!hrvB)?0:HRV/(hrvB*1.25)*100,hr_hvC=nn(HRV)?"var(--line)":((hrvB&&HRV>=hrvB*0.95)||HRV>=P.hrvLow+8?"var(--green)":HRV>=P.hrvLow?"var(--orange)":"var(--red)");
-var hr_ldP=LW?LW.a/LW.hiv*100:0,hr_ldC=LW?({under:"var(--blue)",in:"var(--green)",high:"var(--orange)",over:"var(--red)"})[LW.pos]||"var(--blue)":"var(--line)";
+var hr_ldP=LW?LW.a/LW.hiv*100:0,hr_ldC=LW?({under:"var(--blue)",in:"var(--green)",high:"var(--orange)",over:"var(--red)",tour:"var(--orange)"})[LW.pos]||"var(--blue)":"var(--line)";
 var heroSes=RQ().ses(todayKey),heroPasse=!!heroSes&&NOW>heroSes.e+18e5;   /* créneau terminé depuis une demi-heure */
 var heroFait=ad.mult!=null&&ad.mult>0&&!(planDay&&planDay.kind==="tournoi")&&(SS.some(function(x){return dkey(x.s)===todayKey&&x.e<=NOW})||(JR[todayKey]||{}).done==="oui"||(JR[todayKey]||{}).done==="partiel"||heroPasse);   /* la séance est passée : on ne dit plus « entraîne-toi » */
 var heroDay=pauseOf(todayKey)?"Vacances.":STALE_H?"Pas de feu du jour.":NUIT_H?(+hm(NOW).slice(0,2)<12?"Ton feu arrive.":"Pas de feu aujourd’hui."):"Feu "+LBL[level].toLowerCase()+".";
@@ -2480,6 +2520,27 @@ out.push('<section class="card verdict hero tap" role="button" tabindex="0" data
 /* ----- bilan de la semaine (dimanche et lundi : en haut de l'onglet Semaine, signalé sur l'écran du jour) ----- */
 if(dowOf(todayKey)===0||dowOf(todayKey)===1)TB.week.push(bilanHtml());
 
+/* questions sur un jour de compétition (journal du jour, et fiche d'un tournoi passé) */
+function compQ(tpS){
+  var CQ=[["energie","Énergie",[["pleine","Pleine"],["ok","Correcte"],["plat","À plat"]]],["jambes","Jambes en fin de match",[["toniques","Toniques"],["lourdes","Lourdes"],["crampes","Crampes"]]],
+      ["souffle","Souffle",[["bon","Bon"],["juste","Juste"],["court","Court"]]],["epaule","Épaule",[["ok","OK"],["gene","Gêne"],["douleur","Douleur"]]],["matchs","Matchs joués",[["0","0"],["1","1"],["2","2"],["3","3"],["4","4"],["5","5+"]]]];
+    /* résultat du jour (seulement le résultat : « demi-finale perdue », « victoire »…) */
+    CQ=CQ.concat([["resultat","Résultat",(tpS.T&&tpS.T.league)?[["victoire","Victoire"],["defaite","Défaite"],["nul","Nul"]]:[["gagne","Vainqueur"],["finale","Finale perdue"],["demi","Demi perdue"],["quart","Quart perdu"],["poule","Poule / 1er tour"]]]]);
+    /* jours de match : pression ressentie, repas et eau avant le premier match, pour comparer d'un tournoi à l'autre */
+    if(tpS.kind==="match")CQ=[["pression","Pression avant le match (1 = serein, 5 = très forte)",[["1","1"],["2","2"],["3","3"],["4","4"],["5","5"]]],
+      ["repas","Repas avant le premier match",[["bon","Bien mangé"],["leger","Léger"],["rien","Presque rien"]]],
+      ["eau","Eau avant le premier match",[["bien","Bien bu"],["peu","Peu bu"]]]].concat(CQ);
+  return CQ}
+function compSeg(day,q,C){return '<div class="small muted" style="margin:8px 0 4px">'+q[1]+'</div><div class="seg">'+q[2].map(function(x){return '<button type="button" class="'+(C[q[0]]===x[0]?"on":"")+'" data-comp="'+day+'|'+q[0]+'|'+esc(x[0])+'">'+x[1]+'</button>'}).join("")+'</div>'}
+window.__jcomp=function(day,key,val){
+  day=compDe(String(day||""));if(!/^\d{4}-\d\d-\d\d$/.test(day)||day>todayKey)return;
+  var e=JSON.parse(JSON.stringify(JR[day]||{})),n=REPAS.add(day,1),c=Object.assign({},compOf(day)||{});
+  if(c[key]===val)delete c[key];else c[key]=val;
+  if(Object.keys(c).length)e.comp=c;else delete e.comp;
+  if(jourMatch(day)&&!jourMatch(n)&&(JR[n]||{}).comp){var f=JSON.parse(JSON.stringify(JR[n]));delete f.comp;window.__jsaveq(n,f)}   /* rangé au bon jour : plus de copie au lendemain */
+  if(document.body.classList.contains("lock"))window.__reopen="day:"+day;
+  window.__jcommit(day,e)};
+
 /* ----- journal : ton retour du jour ----- */
 (function(){
   var sel=window.__JDATE||todayKey;if(!(sel>=dkey(NOW-14*DAY)&&sel<=todayKey))sel=todayKey;
@@ -2496,7 +2557,7 @@ if(dowOf(todayKey)===0||dowOf(todayKey)===1)TB.week.push(bilanHtml());
   else chip='<span class="chip" id="jstat" hidden></span>';
   function seg(list,cur,kind){return '<div class="seg">'+list.map(function(x){return '<button type="button" class="'+(cur===x[0]?"on":"")+'" data-j="'+kind+':'+esc(x[0])+'">'+x[1]+'</button>'}).join("")+'</div>'}
   function chips(list,arr,kind){return '<div class="jchips">'+list.map(function(x){return '<button type="button" class="jchip'+(arr.indexOf(x[0])>=0?" on":"")+'" data-j="'+kind+':'+esc(x[0])+'">'+x[1]+'</button>'}).join("")+'</div>'}
-  var sess=SS.filter(function(x){return dkey(x.s)===sel}),rp=E.rpe||{};
+  var sess=SS.filter(function(x){return !x.est&&dkey(x.s)===sel}),rp=E.rpe||{};
   var RPE=[[3,"Facile"],[5,"Normal"],[7,"Dur"],[9,"Très dur"]];
   var rh="";sess.forEach(function(x){rh+='<div class="jh">'+esc(x.n)+' de '+esc(hm(x.s))+' · effort ressenti</div><div class="seg">'+RPE.map(function(r){return '<button type="button" class="'+(+rp[x.s]===r[0]?"on":"")+'" data-j="rpe:'+r[0]+'@'+x.s+'">'+r[1]+'</button>'}).join("")+'</div>'});
   var isToday=sel===todayKey,jopen=!!window.__JOPEN||!isToday;
@@ -2505,20 +2566,13 @@ if(dowOf(todayKey)===0||dowOf(todayKey)===1)TB.week.push(bilanHtml());
   if(pdS&&/^bad/.test(pdS.kind)&&!sess.length&&!(E.skip||E.busy)&&(sel<todayKey||heroPasse))trackH='<div class="jh">Ton bad '+(isToday?"d’aujourd’hui":"de ce jour")+' (pas vu par ta montre)</div>'+seg([["oui","Fait"],["partiel","En partie"],["non","Pas fait"]],E.done,"done");
   else if(pdS&&pdS.opt&&!(isToday&&lvA==="red"))trackH='<div class="jh">'+esc(pdS.opt.title)+', en option</div>'+seg([["oui","Fait"],["partiel","En partie"]],E.done,"done")+((pdS.blocks||[]).length?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button type="button" class="jchip" data-day="'+sel+'">Voir les exercices ›</button></div>':'');
   /* ressenti physique en compétition : jours de match (et lendemain), affiché d'emblée */
-  var tpS=tourPhase(sel),isComp=tpS&&(tpS.kind==="match"||(tpS.kind==="post"&&tpS.off===1)),C=E.comp||{},compH="";
+  var tpS=tourPhase(sel),isComp=tpS&&(tpS.kind==="match"||(tpS.kind==="post"&&tpS.off===1)),cd1=compDe(sel),C=compOf(cd1)||{},compH="";
   if(isComp){
-    var CQ=[["energie","Énergie",[["pleine","Pleine"],["ok","Correcte"],["plat","À plat"]]],["jambes","Jambes en fin de match",[["toniques","Toniques"],["lourdes","Lourdes"],["crampes","Crampes"]]],
-      ["souffle","Souffle",[["bon","Bon"],["juste","Juste"],["court","Court"]]],["epaule","Épaule",[["ok","OK"],["gene","Gêne"],["douleur","Douleur"]]],["matchs","Matchs joués",[["1","1"],["2","2"],["3","3"],["4","4"],["5","5+"]]]];
-    /* résultat du jour (seulement le résultat : « demi-finale perdue », « victoire »…) */
-    CQ=CQ.concat([["resultat","Résultat",(tpS.T&&tpS.T.league)?[["victoire","Victoire"],["defaite","Défaite"],["nul","Nul"]]:[["gagne","Vainqueur"],["finale","Finale perdue"],["demi","Demi perdue"],["quart","Quart perdu"],["poule","Poule / 1er tour"]]]]);
-    /* jours de match : pression ressentie, repas et eau avant le premier match, pour comparer d'un tournoi à l'autre */
-    if(tpS.kind==="match")CQ=[["pression","Pression avant le match (1 = serein, 5 = très forte)",[["1","1"],["2","2"],["3","3"],["4","4"],["5","5"]]],
-      ["repas","Repas avant le premier match",[["bon","Bien mangé"],["leger","Léger"],["rien","Presque rien"]]],
-      ["eau","Eau avant le premier match",[["bien","Bien bu"],["peu","Peu bu"]]]].concat(CQ);
+    var CQ=compQ(tpS);
     compH='<div class="compbox"><div class="jh" style="margin-top:0">'+(tpS.kind==="match"?"Ton corps pendant le tournoi":"Ton corps hier, au tournoi")+'</div>'+
-      CQ.map(function(q){return '<div class="small muted" style="margin:8px 0 4px">'+q[1]+'</div>'+seg(q[2],C[q[0]],"comp."+q[0])}).join("")+
-      '<div class="small muted" style="margin:10px 0 4px">Ce qui a bien marché (une phrase)</div><input type="text" id="cmp-bien" class="txtin" data-day="'+sel+'" maxlength="200" value="'+esc(C.bien||"")+'" placeholder="Ex. : ma respiration, mon échauffement…">'+
-      '<div class="small muted" style="margin:8px 0 4px">Ce que je change la prochaine fois</div><input type="text" id="cmp-change" class="txtin" data-day="'+sel+'" maxlength="200" value="'+esc(C.change||"")+'" placeholder="Ex. : manger plus tôt, arriver plus tôt…">'+
+      CQ.map(function(q){return compSeg(cd1,q,C)}).join("")+
+      '<div class="small muted" style="margin:10px 0 4px">Ce qui a bien marché (une phrase)</div><input type="text" id="cmp-bien" class="txtin" data-day="'+cd1+'" maxlength="200" value="'+esc(C.bien||"")+'" placeholder="Ex. : ma respiration, mon échauffement…">'+
+      '<div class="small muted" style="margin:8px 0 4px">Ce que je change la prochaine fois</div><input type="text" id="cmp-change" class="txtin" data-day="'+cd1+'" maxlength="200" value="'+esc(C.change||"")+'" placeholder="Ex. : manger plus tôt, arriver plus tôt…">'+
       (C.jambes==="crampes"?'<p class="small" style="margin:8px 0 0;color:var(--red-t)"><b>Crampe au mollet ou pied froid :</b> arrête-toi et parles-en à ton médecin (artère poplitée).</p>':"")+'</div>';
   }
   /* séance du jour terminée sans effort ressenti : ses boutons s'affichent tout de suite (la notification d'après séance y mène) */
@@ -2555,7 +2609,6 @@ if(dowOf(todayKey)===0||dowOf(todayKey)===1)TB.week.push(bilanHtml());
     else if(kind==="done"){if(e.done===val&&!e.doneAuto)delete e.done;else e.done=val;delete e.doneAuto}
     else if(kind==="ep"){if(e.ep)delete e.ep;else e.ep=true}
     else if(kind==="go"){if(e.go)delete e.go;else e.go=true}
-    else if(kind.indexOf("comp.")===0){var ck=kind.slice(5);e.comp=e.comp||{};if(e.comp[ck]===val)delete e.comp[ck];else e.comp[ck]=val;if(!Object.keys(e.comp).length)delete e.comp}
     else if(kind==="tag"||kind==="pain"){var f=kind==="tag"?"tags":"pain",a=e[f]||[],ix=a.indexOf(val);if(ix>=0)a.splice(ix,1);else a.push(val);e[f]=a}
     else if(kind==="rpe"){var q=val.split("@");e.rpe=e.rpe||{};if(+e.rpe[q[1]]===+q[0])delete e.rpe[q[1]];else e.rpe[q[1]]=+q[0]}
     commit(sel,e);
@@ -2607,7 +2660,7 @@ out=[];
   var rt=ST.ok?ST.ratio:((S.ratio||{}).ratio),ac=ST.ok?ST.acute:((S.ratio||{}).acute);
   var marks=[];if(!nn(rt))marks.push({p:rt/2*100});if(G&&G.acwr!=null)marks.push({p:G.acwr/2*100,o:true});
   if(LW){var mxT=Math.max(LW.h*1.75,LW.a*1.12,LW.red*1.15),pc=function(v){return Math.min(v,mxT)/mxT*100},LV=lwVerdict();
-    t4=tile("Charge 7 jours",Math.round(LW.a),(LW.ctx==="taper"?"affûtage ":"fenêtre ")+Math.round(LW.lov)+"–"+Math.round(LW.hiv)+' · <b style="color:'+LVT[LV.lv]+'">'+({under:"légère",in:"bonne",high:"haute",over:"trop haute"})[LW.pos]+'</b>',
+    t4=tile("Charge 7 jours",Math.round(LW.a),(LW.ctx==="taper"?"affûtage ":"fenêtre ")+Math.round(LW.lov)+"–"+Math.round(LW.hiv)+' · <b style="color:'+LVT[LV.lv]+'">'+({under:"légère",in:"bonne",high:"haute",over:"trop haute",tour:"tournoi"})[LW.pos]+'</b>',
       meter([{to:pc(LW.lov),c:"var(--deep)"},{to:pc(LW.hiv),c:"var(--green)"},{to:pc(LW.red),c:"var(--orange)"},{to:100,c:"var(--red)"}],[{p:pc(LW.a)}].concat(G&&G.acwr!=null?[{p:pc(G.acwr*LW.h),o:true}]:[])),null,"charge");
   } else
   t4=tile("Charge 7 jours",nn(ac)?"–":Math.round(ac),(nn(rt)?"":"ratio "+frat(rt))+(G&&G.acwr!=null?" · Garmin "+(+G.acwr).toFixed(1).replace(".",","):""),
@@ -2917,7 +2970,7 @@ function debtDetail(){
   function curve(q,k,big){
     var w=360,h=big?150:70,L=big?24:4,R=4,T=6,B=big?18:4,X=scale(0,96,L,w-R),Y=scale(0,100,h-B,T),sx="";
     if(big)[25,50,75].forEach(function(g){sx+='<line x1="'+L+'" x2="'+(w-R)+'" y1="'+Y(g)+'" y2="'+Y(g)+'" stroke="var(--line)" stroke-dasharray="2 3"/>'});
-    SS.forEach(function(x){if(dkey(x.s)!==k&&dkey(x.e)!==k)return;var d0=new Date(k+"T00:00:00").getTime();
+    SS.forEach(function(x){if(x.est||dkey(x.s)!==k&&dkey(x.e)!==k)return;var d0=new Date(k+"T00:00:00").getTime();
       var a=Math.max(0,(x.s-d0)/9e5),b=Math.min(96,(x.e-d0)/9e5);if(b>a)sx+='<rect x="'+X(a)+'" y="'+T+'" width="'+Math.max(2,X(b)-X(a))+'" height="'+(h-B-T)+'" fill="var(--accent)" opacity=".13"/>'});
     var bw=(w-L-R)/96;
     q.forEach(function(v,i){if(v===-2)sx+='<rect x="'+X(i)+'" y="'+(h-B-3)+'" width="'+bw+'" height="3" fill="var(--accent)" opacity=".6"/>';
@@ -2926,7 +2979,7 @@ function debtDetail(){
       [25,50,75].forEach(function(g){sx+='<text x="'+(L-4)+'" y="'+(Y(g)+3)+'" text-anchor="end">'+g+'</text>'})}
     return svg(w,h,sx,"Stress de la journée par quart d'heure")}
   function calmAfter(q,k){ /* temps entre la fin de la dernière séance du jour et 30 min consécutives au repos (≤ 25) */
-    var d0=new Date(k+"T00:00:00").getTime(),last=null;SS.forEach(function(x){if(dkey(x.e)===k&&(!last||x.e>last.e))last=x});if(!last)return null;
+    var d0=new Date(k+"T00:00:00").getTime(),last=null;SS.forEach(function(x){if(!x.est&&dkey(x.e)===k&&(!last||x.e>last.e))last=x});if(!last)return null;
     var i0=Math.ceil((last.e-d0)/9e5);for(var i=i0;i<95;i++){if(q[i]>=0&&q[i]<=25&&q[i+1]>=0&&q[i+1]<=25)return (i-i0)*15}return -1}
   var sum="";
   if(q){
@@ -3073,8 +3126,8 @@ TB.wtop=[];
   var sum=head+svg(w,hgt,s,"Tes 7 derniers jours : matin, sommeil, séances, ressenti")+'<div class="legend"><span><i style="background:var(--green)"></i>bon</span><span><i style="background:var(--orange)"></i>moyen</span><span><i style="background:var(--red)"></i>à surveiller</span><span><i style="background:var(--deep)"></i>charge</span><span>chiffres : heures de sommeil, charge</span></div>';
   var LV=lwVerdict();
   if(LV)sous("Ta limite de charge",Math.round(LW.a)+" ces 7 derniers jours, limite à "+Math.round(LW.hiv));
-  if(LV)TB.wtop.push(card({key:"fenetre",title:"Ta limite de charge",icon:"bars",chip:'<span class="chip '+LV.lv+'" style="margin-left:auto">'+({under:"légère",in:"bonne",high:"haute",over:"trop haute"})[LW.pos]+'</span>',
-    sum:'<p style="margin:0 0 8px;font-weight:600;line-height:1.35">'+esc(LV.txt)+'</p>'+lwBar(),more:lwExplain().replace('<h3>Ta bonne fenêtre de charge</h3>'+lwBar(),'')}));
+  if(LV)TB.wtop.push(card({key:"fenetre",title:"Ta limite de charge",icon:"bars",chip:'<span class="chip '+LV.lv+'" style="margin-left:auto">'+({under:"légère",in:"bonne",high:"haute",over:"trop haute",tour:"tournoi"})[LW.pos]+'</span>',
+    sum:'<p style="margin:0 0 8px;font-weight:600;line-height:1.35">'+esc(LV.txt)+'</p>'+lwBar()+(function(){var z=0;SS.forEach(function(x){if(x.est&&x.s>NOW-7*DAY&&x.s<=NOW)z+=x.l});return z?'<p class="small muted" style="margin:8px 0 0">Ta montre n’était pas lancée au tournoi : ces '+z+' sont estimés d’après tes matchs notés (3 par jour si tu n’as rien noté).</p>':''})(),more:lwExplain().replace('<h3>Ta bonne fenêtre de charge</h3>'+lwBar(),'')}));
   /* le bilan du coach (analyse du dimanche) */
   var aw=anLatest("semaine",1);
   if(aw){var S2=aw.semaine||{};
@@ -3110,6 +3163,22 @@ TB.ttop=[];
   var rtT="Prochain tournoi : "+esc(nt.name.replace(/^Tournoi (de |du |des |d’)?/,"").replace(" championnat",""));sous(rtT,fmt(new Date(nt.start+"T12:00:00Z").getTime(),{weekday:"long",day:"numeric",month:"long"}).replace(/^./,function(x){return x.toUpperCase()})+(d0>0?" · J-"+d0:""));
   TB.ttop.push(card({key:"route",title:rtT,icon:"flag",sum:hero+'<h3>Ta route</h3>'+tl,more:'<h3 style="margin-top:0">Les prochaines semaines</h3>'+cycleStrip()+'<p class="small muted" style="margin:8px 0 0">Touche un jour pour l’ouvrir.</p>'}));
   }
+  /* ----- enchaînement de week-ends de compétition : une ligne par semaine, jusqu'à la semaine de récupération ----- */
+  (function(){
+    window.__ENCT=null;var e=(PLAN.enchainements||[]).filter(function(x){return dAdd(x.a,7)>=todayKey&&x.de<=dAdd(todayKey,35)})[0];if(!e)return;
+    var Q=RQ(),W=[],k0=REPAS.monday(e.de),fin=dAdd(REPAS.monday(e.a),7),jm=function(k,o){return fmt(new Date(k+"T12:00:00Z").getTime(),o||{day:"numeric",month:"short"})},eseo=[],lev=null;
+    for(var k=k0;k<=fin;k=dAdd(k,7)){
+      var w={k:k,ch:0,n:0,f:0,T:[],es:0,en:0};
+      for(var i=0;i<7;i++){var d=dAdd(k,i),pd=planOf(d),y=Q.type(d);if(y==="eseo"){w.es++;eseo.push(d);var rv=Q.reveil(d).m;lev=lev==null?rv:Math.min(lev,rv)}else if(y==="ent")w.en++;
+        if(!pd)continue;w.ch+=pd.ch||0;if(/^bad/.test(pd.kind)&&(pd.ch||0)>=1){w.n++;if(pd.fac)w.f++}}
+      e.T.forEach(function(T){if(T.start<=dAdd(k,6)&&T.end>=k)w.T.push(T)});W.push(w)}
+    var mx=Math.max.apply(null,W.map(function(w){return w.ch}).concat([1])),lar=W.map(function(w){return Math.max(9,FIL.wr(w.ch/mx*100))}),court=function(T){return nomCourt(T.name).replace(" championnat","")};
+    var rows=W.map(function(w,i){var der=i===W.length-1&&!w.T.length;
+      return '<div class="drow'+(w.T.length?" comp":"")+'"><div class="dd"><span>'+parseInt(w.k.slice(8),10)+"–"+parseInt(dAdd(w.k,6).slice(8),10)+'</span><small>'+esc(jm(dAdd(w.k,6),{month:"short"}))+'</small></div><span class="rbc">'+FIL.ruban(i?lar[i-1]:lar[0],lar[i],i<W.length-1?lar[i+1]:lar[i],w.T.length?"to":"pa",i===W.length-1)+(lar[i]>=32?'<b>'+Math.round(w.ch)+'</b>':'')+'</span><div class="dt"><b>'+(w.T.length?w.T.map(function(T){return esc(court(T))+(T.end>T.start?", 2 jours":"")}).join(" · "):"Récupération")+'</b><small>'+(w.es>w.en?"ESEO":w.en?"Entreprise":"Maison")+' · '+(w.n?(w.n-w.f)+" bad"+(w.n-w.f>1?"s":"")+(w.f?" + "+w.f+" au choix":der?" légers":""):"pas de bad")+'</small></div></div>'}).join("");
+    var li=["Entre deux week-ends : repos le lundi, puis deux bads légers. Celui du milieu est au choix.","Deux matins rouges de suite ? Laisse passer les bads et garde le tournoi.","Lance « Badminton » sur ta montre à chaque match : sans elle, je ne peux qu’estimer ta fatigue."];
+    if(eseo.length>=3&&lev!=null)li.splice(1,0,"Cours à l’ESEO du "+jm(eseo[0],{day:"numeric",month:"long"})+" au "+jm(eseo[eseo.length-1],{day:"numeric",month:"long"})+", réveil dès "+Q.hF(REPAS.at(todayKey,"00:00")+lev*6e4)+" : au lit vers "+Q.hF(REPAS.at(todayKey,"00:00")+(lev-450)*6e4)+" pour dormir 7 h 30.");
+    var t="Tes "+e.T.length+" week-ends de compétition";window.__ENCT=t;sous(t,jm(e.de,{day:"numeric",month:"long"})+" au "+jm(e.a,{day:"numeric",month:"long"})+" · "+e.jours+" jours de compétition");
+    TB.ttop.push(card({key:"ench",title:t,icon:"flag",sum:'<p class="small" style="margin:0 0 10px;line-height:1.45">'+e.jours+' jours de compétition en '+(dDiff(e.a,e.de)+1)+' jours. Plus le fil est épais, plus la semaine est chargée.</p><div class="ruban enc">'+rows+'</div><ul class="mlistu" style="padding-left:18px;margin:14px 0 0">'+li.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul>'}))})();
   /* ----- phrases clés personnelles (gardées sur cet appareil) ----- */
   var PHRASES=["Je respire, je relâche, je joue.","Je suis prêt : j'ai déjà joué ça cent fois.","Cette énergie, c'est du carburant.","Un point à la fois.","Le prochain point est le seul qui compte.","Je joue le volant, pas le score.","Point suivant.","Effacé, je reviens au placement.","Épaules basses, mains souples.","Prise légère, jambes vives.","Ce match vaut comme le troisième.","Même échauffement, mêmes gestes."];
   var MYP=(function(){var a=window.__MYPHR;if(!a){try{a=JSON.parse(localStorage.getItem("recup-phrases")||"[]")}catch(e){a=[]}}return Array.isArray(a)?a.filter(function(x){return typeof x==="string"&&x.trim()}).slice(0,2):[]})();
@@ -3136,7 +3205,7 @@ TB.ttop=[];
     var steps=[[fm-210,"Réveil","Un grand verre d'eau tout de suite."],
       [fm-180,"Petit-déjeuner","Riche en glucides, pauvre en graisses et en fibres (pain, flocons d'avoine, banane, miel, un œuf), avec 400 à 500 ml d'eau."],
       [fm-105,"Départ","Sac : raquettes, grips, chaussures, 2 tenues, élastique d'épaule, boisson, collations. Arrivée 1 h 15 avant le match."],
-      [fm-45,"Échauffement","25 minutes : épaules, hanches, fentes marchées, jeu de pieds, smashs progressifs."],
+      [fm-45,"Échauffement","25 minutes : épaules, hanches, fentes marchées, jeu de pieds, smashs progressifs. Lance « Badminton » sur ta montre."],
       [fm-15,"Respiration et phrase clé","3 minutes : inspire 4 s, expire 6 s. Relâche la mâchoire, les épaules et la prise de raquette."+(MYP.length?" Ta phrase : "+myPhr()+".":" Répète ta phrase clé.")],
       [fm,"Premier match","Un point à la fois. Ce match vaut comme le troisième."]];
     var cb=window.__COACHB&&window.__COACHB.bed,nx="";
@@ -3172,7 +3241,7 @@ TB.ttop=[];
     all.sort(function(a,b){var x=String(a.o.at||a.k),y=String(b.o.at||b.k);return x<y?1:x>y?-1:0});
     function obsH(a){var o=a.o,t=[o.pense,o.aide,o.note].filter(Boolean).join(" · ");
       return '<div class="mcobs"><div class="mch"><b>'+esc(fmt(new Date(a.k+"T12:00:00Z").getTime(),{weekday:"short",day:"numeric",month:"short"}))+'</b>'+(o.p?'<span class="chip '+(o.p>=4?"red":o.p===3?"orange":"green")+'">Pression '+o.p+'/5</span>':'')+'<button type="button" class="mcx" data-mc="obsdel" data-d="'+esc(a.k)+'" data-at="'+esc(o.at||"")+'" aria-label="Supprimer cette note">×</button></div>'+(t?'<div class="small">'+esc(t)+'</div>':'')+'</div>'}
-    var ins=mcGet().ins,vals=[];Object.keys(JR).forEach(function(k){var d=((JR[k]||{}).comp||{}).detente;if(d)vals.push(+d)});
+    var ins=mcGet().ins,vals=[];compJours().forEach(function(k){var d=(compOf(k)||{}).detente;if(d)vals.push(+d)});
     var html='<section class="card sec" id="mentalcard"><div class="sechead">'+ico("bulb",ICOL.bulb)+'<h2>Mental</h2></div>'+
       (MYP.length?'<p class="myp" style="margin:0 0 8px">« '+MYP.map(esc).join(' » · « ')+' »</p>':'<p class="small muted" style="margin:0 0 8px">Choisis une phrase clé : elle s’affiche avant tes matchs.</p>')+
       (ins.length?'<div class="doseb"><b>Ce que j’ai compris sur moi</b><span>'+ins.map(function(x){return esc(x.t)}).join(" · ")+'</span></div>':'')+
@@ -3221,7 +3290,7 @@ TB.ttop=[];
       var from=null;Object.keys(JR).sort().forEach(function(k){if(JR[k].goal&&JR[k].goal.goal===G.goal&&!from)from=k});
       var a0=from||todayKey,tot=G.date?dDiff(G.date,a0):0,X=function(k){return 8+cl(dDiff(k,a0)/Math.max(1,tot)*100)/100*345},GOOD={victoire:1,gagne:1,finale:1,demi:1},h;
       var rt=EVTS.filter(function(T){return T.end>=a0&&(!G.date||T.start<=G.date)}),av=rt.filter(function(T){return T.start>todayKey}),nx=av[0];
-      function resOf(T){for(var k=T.start,i=0;i<6&&k<=dAdd(T.end,1);k=dAdd(k,1),i++){var v=((JR[k]||{}).comp||{}).resultat;if(v)return GOOD[v]?"ok":"ko"}return ""}
+      function resOf(T){for(var k=T.start,i=0;i<6&&k<=T.end;k=dAdd(k,1),i++){var v=(compOf(k)||{}).resultat;if(v)return GOOD[v]?"ok":"ko"}return ""}
       if(G.now&&G.goal)h='<h2 class="vtitle">De '+esc(G.now)+" à "+esc(G.goal)+'.</h2><p class="vwhy">'+(left!=null&&left<=0?"Échéance passée : fixe la suivante.":av.length?av.length+" compétition"+(av.length>1?"s":"")+(G.date?" d’ici le "+esc(fmt(new Date(G.date+"T12:00:00Z").getTime(),{day:"numeric",month:"long"})):"")+". Prochaine : "+esc(nx.name)+", dans "+dDiff(nx.start,todayKey)+" jours.":"Aucune compétition dans ton agenda"+(G.date?" avant le "+esc(fmt(new Date(G.date+"T12:00:00Z").getTime(),{day:"numeric",month:"long"})):"")+".")+'</p>'+
         (tot>0?'<svg class="gl" viewBox="0 0 361 62" role="img" aria-label="Tes compétitions jusqu’à ton échéance, le volant est à aujourd’hui"><path d="M4 24H357" class="g0"/><path d="M4 24H'+X(todayKey).toFixed(0)+'" class="g1"/>'+rt.map(function(T){var p=T.end<todayKey,z=p?resOf(T):"";return '<circle cx="'+X(T.start).toFixed(1)+'" cy="24" r="5.5" fill="'+(p&&z!=="ko"?"#fff":"var(--h)")+'" stroke="#fff" stroke-width="2.4"/>'}).join("")+FIL.vol(X(todayKey)+12,24,-90,.26,"#fff","var(--h)")+'<text x="0" y="57">'+esc(G.now)+'</text><text x="361" y="57" text-anchor="end">'+esc(G.goal)+'</text><text x="180" y="57" text-anchor="middle">un rond = une compétition</text></svg>':'');
       else h='<h2 class="vtitle">Quel classement vises-tu ?</h2><p class="vwhy">Indique-le une fois : l’appli le garde en tête et le coach aussi.</p>';
@@ -3268,7 +3337,7 @@ out=TB.body;
   if(pauseOf(todayKey))return;
   var R=[],hr=+new Date(NOW).toLocaleString("fr-FR",{timeZone:TZ,hour:"2-digit",hour12:false}).slice(0,2),c=window.__COACHB,yk=dkey(NOW-DAY);
   var mk=null;for(var mi=0;mi<=3&&!mk;mi++){var kk=dkey(NOW+mi*DAY),pp=tourPhase(kk);if(pp&&pp.kind==="match"&&!(JR[kk]||{}).match)mk=kk}
-  if(mk&&mk!==todayKey){var md=dDiff(mk,todayKey);R.push(['Premier match '+(md===0?"aujourd'hui":md===1?"demain":"le "+fmt(new Date(mk+"T12:00:00Z").getTime(),{weekday:"long",day:"numeric",month:"long"}))+' : indique l’heure, tes rappels en dépendent.','Indiquer','match']);window.__MK=mk}
+  if(mk&&mk!==todayKey){var md=dDiff(mk,todayKey);R.push(['Premier match '+(md===0?"aujourd'hui":md===1?"demain":"le "+fmt(new Date(mk+"T12:00:00Z").getTime(),{weekday:"long",day:"numeric",month:"long"}))+' : indique l’heure, tes rappels en dépendent.','Indiquer','match']);window.__MK=mk}
   var te=JR[todayKey]||{};
   if(hr>=20&&c&&c.bed){
     var restSoir=!c.trainToday&&!SS.some(function(x){return dkey(x.s)===todayKey}),nb=[];
@@ -3440,7 +3509,7 @@ TB.suivi=[];
 
   /* --- Semaine : trois anneaux (charge, sommeil, matins verts) et la liste des 7 prochains jours --- */
   (function(){
-    var load=ST&&ST.ok?ST.acute:null,pos=LW?LW.pos:null,lc={under:B,in:G,high:O,over:R}[pos]||B;
+    var load=ST&&ST.ok?ST.acute:null,pos=LW?LW.pos:null,lc={under:B,in:G,high:O,over:R,tour:O}[pos]||B;
     var slp=[],gr=0,me=0;
     for(var i=6;i>=0;i--){var k=dkey(NOW-i*DAY),r=HIST[k]||{};if(!nn(r.sleepSec))slp.push(r.sleepSec);var lv=mornLvlOf(SKIP[k]?null:r.hrv,r.sleepScore);if(lv){me++;if(lv==="green")gr++}}
     var sa=slp.length?avg(slp):null,sCol=sa==null?"var(--line)":sa>=7*3600?G:sa>=6.5*3600?O:R;
@@ -3453,7 +3522,7 @@ TB.suivi=[];
       var dk=dAdd(todayKey,j),pd=planOf(dk),pz=!!pauseOf(dk),cm=pz?null:Q.comp(dk),info=[],se=pz?null:Q.creneau(dk),ty=Q.type(dk),kd=pz||!pd?"repos":pd.kind,sk=!pz&&/^bad/.test(kd)&&!!((JR[dk]||{}).skip||(JR[dk]||{}).busy),ti=pz?"Pause":pd?pd.title:"Repos",ch=pz||!pd?0:pd.ch||0;
       if(j===0&&ad.conseil){ti="Repos conseillé";if(!loadByDay[dk])ch=0}
       if(cm)info.push(cm.name.replace(/^Tournoi (de |du |des |d’)?/,"").replace(/ championnat/,""));
-      else if(!pz){if(ty!=="lib")info.push(ty==="eseo"?"ESEO":"Entreprise");if(se)info.push(REPAS.hm(se.s));else if(pd&&pd.opt&&!(j===0&&lvA==="red"))info.push("option : "+pd.opt.title.charAt(0).toLowerCase()+pd.opt.title.slice(1));if(pd&&pd.inc&&!sk)info.push("à confirmer")}
+      else if(!pz){if(ty!=="lib")info.push(ty==="eseo"?"ESEO":"Entreprise");if(se)info.push(REPAS.hm(se.s));else if(pd&&pd.opt&&!(j===0&&lvA==="red"))info.push("option : "+pd.opt.title.charAt(0).toLowerCase()+pd.opt.title.slice(1));if(pd&&pd.inc&&!sk)info.push(pd.fac?"facultatif":"à confirmer")}
       L7.push({dk:dk,kd:kd,ti:ti,sk:sk,inc:!pz&&!!(pd&&pd.inc)&&!sk&&ch>=1,info:info,ch:ch,comp:!!cm});
     }
     var ref=Math.max(CHB*2,Math.max.apply(null,L7.map(function(x){return x.ch}))),lar=L7.map(function(x){return x.ch<1?9:FIL.wr(x.ch/ref*100)}),rows="";
@@ -3510,10 +3579,11 @@ TB.suivi=[];
   var RESL={gagne:"Vainqueur",finale:"Finale perdue",demi:"Demi-finale perdue",quart:"Quart de finale perdu",poule:"Sorti en poule / 1er tour",victoire:"Victoire",defaite:"Défaite",nul:"Match nul"};
   function chip(txt,bad,warn){return '<span class="chip'+(bad?" red":warn?" orange":"")+'">'+esc(txt)+'</span>'}
   function preStress(k,mt){var a=(HIST[k]||{}).stressQ;if(!a||a.length<96)return null;var m=tmn(mt),sl=Math.floor(m/60)*4+Math.floor((m%60)/15),v=a.slice(Math.max(0,sl-6),sl).filter(function(x){return x>=0});return v.length?Math.round(avg(v)):null}
-  var evs2=EVTS.filter(function(T){return T.end<=todayKey}).sort(function(a,b){return a.start<b.start?1:-1}),blocks="",tdl=[],hiN=0,hiPlat=0,loN=0,loPlat=0,nP=0;
+  var evs2=EVTS.filter(function(T){return T.end<=todayKey}).sort(function(a,b){return a.start<b.start?1:-1}),blocks="",tdl=[],hiN=0,hiPlat=0,loN=0,loPlat=0,nP=0,vides=0;
   evs2.forEach(function(T){
     var n=dDiff(T.end,T.start)+1,rows="";
-    for(var i=0;i<n;i++){var k=dAdd(T.start,i),e=JR[k]||{},c=e.comp;if(!c)continue;
+    for(var i=0;i<n;i++){var k=dAdd(T.start,i),e=JR[k]||{},c=compOf(k);
+      if(!c||!(c.resultat||c.energie||c.jambes)){if(k<=todayKey){vides++;rows+='<div class="tday"><div class="th"><b>'+esc(nomCourt(T.name))+'</b> · '+esc(fmt(new Date(k+"T12:00:00Z").getTime(),{weekday:"short",day:"numeric",month:"short"}))+'</div><button type="button" class="jchip" data-day="'+k+'" style="margin-top:6px">Noter ce jour</button></div>'}continue}
       var mt=e.match||"09:00",ps=preStress(k,mt),hv=(HIST[k]||{}).hrv,ch=[];
       if(c.resultat)ch.push(chip(RESL[c.resultat]||c.resultat,c.resultat==="defaite"||c.resultat==="poule",c.resultat==="demi"||c.resultat==="quart"||c.resultat==="nul"));
       if(c.detente)ch.push(chip(+c.detente===1?"Détendu dès le 1er match":"Détendu au match "+c.detente+(+c.detente===4?" ou +":""),+c.detente>=3,+c.detente===2));
@@ -3524,15 +3594,15 @@ TB.suivi=[];
       if(c.souffle)ch.push(chip(SO[c.souffle],c.souffle==="court"));
       if(c.jambes)ch.push(chip(JA[c.jambes],c.jambes==="lourdes"||c.jambes==="crampes"));
       var info=[];if(ps!=null)info.push("stress Garmin avant le match : "+ps);if(!nn(hv))info.push("VFC du matin : "+Math.round(hv)+" ms");
-      rows+='<div class="tday"><div class="th"><b>'+esc(String(T.name).replace(/^Tournoi (national )?(d')?/i,""))+'</b> · '+esc(fmt(new Date(k+"T12:00:00Z").getTime(),{weekday:"short",day:"numeric",month:"short"}))+(e.match?' · 1er match '+esc(e.match):'')+'</div><div class="jchs">'+ch.join("")+'</div>'+(info.length?'<div class="small muted">'+esc(info.join(" · "))+'</div>':'')+(c.bien?'<div class="small"><b>Ce qui a marché :</b> '+esc(c.bien)+'</div>':'')+(c.change?'<div class="small"><b>À changer :</b> '+esc(c.change)+'</div>':'')+'</div>';
+      rows+='<div class="tday"><div class="th"><b>'+esc(nomCourt(T.name))+'</b> · '+esc(fmt(new Date(k+"T12:00:00Z").getTime(),{weekday:"short",day:"numeric",month:"short"}))+(e.match?' · 1er match '+esc(e.match):'')+'</div><div class="jchs">'+ch.join("")+'</div>'+(info.length?'<div class="small muted">'+esc(info.join(" · "))+'</div>':'')+(c.bien?'<div class="small"><b>Ce qui a marché :</b> '+esc(c.bien)+'</div>':'')+(c.change?'<div class="small"><b>À changer :</b> '+esc(c.change)+'</div>':'')+'</div>';
     }
     if(rows){var parts=rows.split('<div class="tday">');parts.slice(1).forEach(function(p){tdl.push('<div class="tday">'+p)})}
   });
   if(!tdl.length)return;
-  blocks=tdl.slice(0,2).join("")+(tdl.length>2?'<details class="moredet inner"><summary>Voir les '+(tdl.length-2)+' jours précédents</summary>'+tdl.slice(2).join("")+'</details>':"");
+  blocks=tdl.slice(0,3).join("")+(tdl.length>3?'<details class="moredet inner"><summary>Voir les '+(tdl.length-3)+' jours précédents</summary>'+tdl.slice(3).join("")+'</details>':"");
   var insight=(hiN&&loN)?'<p class="facts" style="text-align:left;margin:10px 0 0">Pression forte (4 ou 5) : énergie à plat ou souffle court '+hiPlat+' fois sur '+hiN+' ; pression plus basse : '+loPlat+' fois sur '+loN+'. À confirmer sur plusieurs tournois.</p>':
     (nP?'':'<p class="facts" style="text-align:left;margin:10px 0 0">Note la pression (1 à 5) avant le premier match dans le journal du jour de match : après quelques jours, je la comparerai à ton énergie et au stress Garmin.</p>');
-  sous("Tes tournois",evs2.length+" passé"+(evs2.length>1?"s":"")+" · ressenti, stress, VFC de chaque jour");
+  sous("Tes tournois",evs2.length+" passé"+(evs2.length>1?"s":"")+(vides?" · "+vides+" jour"+(vides>1?"s":"")+" à noter":" · ressenti, stress, VFC de chaque jour"));
   TB.suivi.push(card({key:"tourn",title:"Tes tournois",icon:"flag",sum:'<div class="tdays">'+blocks+'</div>'+insight}));
 })();
 
@@ -3573,7 +3643,7 @@ TB.suivi=[];
 (function(){
   var tp=tourPhase(todayKey);if(!(tp&&tp.kind==="match"))return;
   var e=JR[todayKey]||{},c=e.comp||{},fm0=e.match||"09:00",P5=[["1","1"],["2","2"],["3","3"],["4","4"],["5","5"]],mp=window.__MYPNOW||[];
-  function qseg(list,cur,kind){return '<div class="seg">'+list.map(function(x){return '<button type="button" class="'+(cur===x[0]?"on":"")+'" data-j="comp.'+kind+':'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>'}
+  function qseg(list,cur,kind){return '<div class="seg">'+list.map(function(x){return '<button type="button" class="'+(cur===x[0]?"on":"")+'" data-comp="'+todayKey+'|'+kind+'|'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>'}
   sous("Jour de match",e.match?"Premier match à "+e.match:"Ton premier match");
   var html='<section class="card sec" id="matchday"><div class="sechead">'+ico("flag",ICOL.flag)+'<h2>Jour de match</h2><span class="chip orange" style="margin-left:auto">'+(e.match?"1er match "+esc(e.match):"heure à indiquer")+'</span></div>'+(window.__MATCHNX||'')+(function(){var ins=mcGet().ins.slice(0,3);return '<div class="jchips" style="margin:2px 0 10px"><button type="button" class="jchip" data-breath="3">Respirer 3 min</button></div>'+(ins.length?'<div class="doseb"><b>Ce que j’ai compris sur moi</b><span>'+ins.map(function(x){return esc(x.t)}).join(" · ")+'</span></div>':'')})()+
     (mp.length?'<p class="myp" style="margin:6px 0 10px">« '+mp.map(esc).join(' » · « ')+' »</p>':'')+
@@ -3629,9 +3699,9 @@ window.__collectGo=async function(){
     if(r.sleepSec<7*3600){shortN++;if(lg==="heavy")shortH++}else if(r.sleepSec>=7.5*3600){longN++;if(lg==="heavy")longH++}});
   if(shortN>=4&&longN>=4&&(shortH/shortN-longH/longN)>=0.15)out2.push("Après une nuit de moins de 7 h, tu notes des jambes lourdes <b>"+shortH+" fois sur "+shortN+"</b> ; après 7 h 30 et plus, "+longH+" fois sur "+longN+".");
   /* D. grosse séance et VFC du lendemain */
-  var loads=SS.filter(function(x){return dkey(x.s)>=from&&x.l>0}).map(function(x){return x.l}).sort(function(a,b){return a-b});
+  var loads=SS.filter(function(x){return !x.est&&dkey(x.s)>=from&&x.l>0}).map(function(x){return x.l}).sort(function(a,b){return a-b});
   if(loads.length>=8){var med=loads[Math.floor(loads.length/2)],hi=[],lo=[];
-    SS.forEach(function(x){var d=dkey(x.s);if(d<from||!(x.l>0))return;var r=HIST[nextDay(d)];if(!r||nn(r.hrv)||SKIP[nextDay(d)])return;(x.l>=med?hi:lo).push(r.hrv)});
+    SS.forEach(function(x){var d=dkey(x.s);if(x.est||d<from||!(x.l>0))return;var r=HIST[nextDay(d)];if(!r||nn(r.hrv)||SKIP[nextDay(d)])return;(x.l>=med?hi:lo).push(r.hrv)});
     if(hi.length>=4&&lo.length>=4){var dV=avg(lo)-avg(hi);if(Math.abs(dV)>=3)out2.push("Le lendemain d’une grosse séance (charge "+Math.round(med)+" ou plus), ta VFC est de <b>"+Math.round(avg(hi))+" ms</b>, contre <b>"+Math.round(avg(lo))+" ms</b> après une séance plus légère.")}}
   /* E. étiquettes du journal (alcool, repas tardif, mal dormi, stress) */
   var base=ks.filter(function(k){return !((JR[k]||{}).tags||[]).length&&!nn((HIST[k]||{}).hrv)}).map(function(k){return HIST[k].hrv});
@@ -3680,7 +3750,7 @@ window.__gearStatus=gearStatus;
 (function(){
   var GOOD={gagne:1,finale:1,demi:1,victoire:1},LESS={quart:1,poule:1,defaite:1},rows=[],withComp=false;
   function preStress(k,mt){var a=(HIST[k]||{}).stressQ;if(!a||a.length<96)return null;var m=tmn(mt),sl=Math.floor(m/60)*4+Math.floor((m%60)/15),v=a.slice(Math.max(0,sl-6),sl).filter(function(x){return x>=0});return v.length?avg(v):null}
-  Object.keys(JR).forEach(function(k){var e=JR[k]||{},c=e.comp;if(!c)return;withComp=true;if(!c.resultat)return;var g=GOOD[c.resultat]?1:LESS[c.resultat]?0:null;if(g==null)return;
+  compJours().forEach(function(k){var e=JR[k]||{},c=compOf(k);if(!c)return;withComp=true;if(!c.resultat)return;var g=GOOD[c.resultat]?1:LESS[c.resultat]?0:null;if(g==null)return;
     var r=HIST[k]||{};rows.push({g:g,hrv:nn(r.hrv)?null:r.hrv,sl:nn(r.sleepSec)?null:r.sleepSec/3600,ps:preStress(k,e.match||"09:00"),pr:+c.pression||null})});
   if(!withComp)return;
   var good=rows.filter(function(x){return x.g}),less=rows.filter(function(x){return !x.g}),out2=[];
@@ -3694,7 +3764,7 @@ window.__gearStatus=gearStatus;
   }
   var sum=out2.length?'<ul class="mlistu" style="padding-left:18px">'+out2.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul><p class="small muted" style="margin:10px 0 0">Calculé sur '+rows.length+' jours de tournoi : à prendre comme une tendance, qui se précise avec le temps.</p>':
     '<p class="small" style="margin:0;line-height:1.45">Note le <b>résultat</b> de chaque jour de tournoi (carte « Jour de match »). À partir de 4 jours renseignés, dont au moins 2 bons et 2 moins bons résultats, je cherche ce qui ressemble à tes meilleurs jours : sommeil, VFC, stress avant le match, pression.</p><p class="small muted" style="margin:8px 0 0">Jours avec résultat : '+rows.length+' sur 4 (dont '+good.length+' bon'+(good.length>1?'s':'')+' et '+less.length+' moins bon'+(less.length>1?'s':'')+').</p>';
-  sous("Quand je performe",(function(){var n=0;Object.keys(JR).forEach(function(k){if(((JR[k]||{}).comp||{}).resultat)n++});return n<4?n+" résultat"+(n>1?"s":"")+" noté"+(n>1?"s":"")+" sur 4 nécessaires":n+" résultats notés"})());
+  sous("Quand je performe",(function(){var n=rows.length;return n<4?n+" résultat"+(n>1?"s":"")+" noté"+(n>1?"s":"")+" sur 4 nécessaires":n+" résultats notés"})());
   TB.suivi.push(card({key:"perf",title:"Quand je performe",icon:"flag",sum:sum}));
 })();
 
@@ -3835,7 +3905,7 @@ window.__gearStatus=gearStatus;
     {lab:c.bed||"Coucher",done:false}];
   var cur=-1;steps.forEach(function(s,i){if(cur<0&&!s.done)cur=i});
   /* après la séance : effort et dîner, en deux touches (la notification du soir y mène) */
-  var Qs=RQ(),seS=Qs.ses(todayKey),nS=Qs.night(todayKey),mS=SS.filter(function(x){return dkey(x.s)===todayKey&&x.e<=NOW}).pop(),soir="";
+  var Qs=RQ(),seS=Qs.ses(todayKey),nS=Qs.night(todayKey),mS=SS.filter(function(x){return !x.est&&dkey(x.s)===todayKey&&x.e<=NOW}).pop(),soir="";
   if((mS||(seS&&NOW>seS.e))&&!(tp&&tp.kind==="match")){
     if(mS&&(te.rpe||{})[mS.s]==null)soir+='<div class="nowmsg">Effort ?</div>'+[[3,"Facile"],[5,"Normal"],[7,"Dur"],[9,"Très dur"]].map(function(x){return '<button type="button" class="lg" data-j="rpe:'+x[0]+'@'+mS.s+'">'+x[1]+'</button>'}).join("");
     else if(!mS&&!te.done)soir+='<div class="nowmsg">Ton bad ?</div><button type="button" class="lg" data-j="done:oui">Fait</button><button type="button" class="lg" data-j="done:partiel">En partie</button><button type="button" class="lg" data-j="done:non">Pas fait</button>';
@@ -3851,7 +3921,7 @@ window.__gearStatus=gearStatus;
 /* ----- débrief de ta dernière séance (les 36 h qui suivent) ----- */
 (function(){
   window.__DSUB=null;
-  var last=null;SS.forEach(function(x){if(x.e<=NOW&&(!last||x.s>last.s))last=x});
+  var last=null;SS.forEach(function(x){if(!x.est&&x.e<=NOW&&(!last||x.s>last.s))last=x});
   if(!last||NOW-last.e>36*3600*1000||nn(last.l)||pauseOf(todayKey))return;
   var same=SS.filter(function(x){return x!==last&&x.n===last.n&&x.s<last.s&&x.s>=last.s-84*DAY&&!nn(x.l)&&x.l>20});
   var dur=(last.e-last.s)/3600000,know=same.length>=3,medL=know?median(same.map(function(x){return x.l})):null,medD=know?median(same.map(function(x){return (x.e-x.s)/3600000})):null;
@@ -3983,7 +4053,7 @@ var APP=document.getElementById("app");
     if(prog&&!pauseOf(todayKey)&&(p=parseCard(prog))){var hd2=String(ad.head||"").split(" · "),opD=planDay&&planDay.opt,seR=RQ().creneau(todayKey);
       if(ad.annule)hd2=["Bad annulé","Touche pour le rétablir"];else if(ad.conseil)hd2=["Repos conseillé",(seR?"Bad à "+RQ().hF(seR.s)+" : ":"")+"laisse passer"];
       else if(ad.mult==null&&planDay&&planDay.kind==="repos"&&!tagsT.length)hd2=lvA==="red"?["Envie de bouger ?","Marche ou vélo très facile, 20 à 30 min"]:opD&&!painT.length?["En option : "+opD.title.charAt(0).toLowerCase()+opD.title.slice(1),lvA==="orange"?"Version courte, sans forcer":"Si tu te sens bien"]:["Mobilité, 15 min","Si tu en as envie"];
-      else if(INC)hd2=["Bad à confirmer",(planDay.kind==="bad"?"Séance normale":"Séance légère")+" si tu joues"];
+      else if(INC)hd2=[planDay.fac?"Bad facultatif":"Bad à confirmer",planDay.fac?"Viens si tes jambes sont fraîches":(planDay.kind==="bad"?"Séance normale":"Séance légère")+" si tu joues"];
       var trn=!!c.trainToday&&!te.skip;
       var trS=trn&&!sessStarted&&!heroPasse;
       at(trn&&c.session?tmn(c.session):ad.conseil&&seR?(seR.s-REPAS.at(todayKey,"00:00"))/6e4:1020,jrow(p,{key:"Ton programme",tm:trn&&c.session?c.session:"",title:hd2[0],detail:hd2[1]||firstSent(ad.text),chip:"",cc:"",st:sessStarted?"ok":(trn&&!heroPasse?"now":"todo")}).replace('class="jr"','class="jr'+(trS?" sess":"")+'"'),{past:sessStarted||(trn&&heroPasse),ses:trS})}
@@ -4018,7 +4088,7 @@ var APP=document.getElementById("app");
   var PROG_T=["Tes bads du mois","Tes tournois","Quand je performe","Progression des charges"];
   function isProg(x){return PROG_T.some(function(t){return x.indexOf('<h2>'+t)>=0})}
   var sForme=(TB.suivi||[]).filter(function(x){return !isProg(x)}),sProg=(TB.suivi||[]).filter(isProg);
-  var wkItems=rowify(groupCards((TB.wtop||[]).concat(TB.week,TB.wstat||[],cycleH),["Le bilan du coach","Bilan de la semaine","Prochain tournoi","Pause et vacances"],"Plus de détails : limite de charge, statut"),bilanDay?["Bilan de la semaine"]:[]);
+  var wkItems=rowify(groupCards((TB.wtop||[]).concat(TB.week,TB.wstat||[],cycleH),["Le bilan du coach","Bilan de la semaine",window.__ENCT||"–","Prochain tournoi","Pause et vacances"],"Plus de détails : limite de charge, statut"),bilanDay?["Bilan de la semaine"]:[]);
   if(!inWin&&matchH.length)wkItems.splice(1,0,matchH[0]);
   var WK=window.__WK||{items:[]};
   var TABS=[
@@ -4055,7 +4125,7 @@ window.__setTab=function(k){
   var c=window.__COACHB;if(!c){window.BRIEF=null;return}
   bilanHtml();var wk=window.__WEEK||null,dw=dowOf(todayKey);
   var NAME={green:"vert",orange:"orange",red:"rouge"};
-  var title="Feu "+NAME[c.level]+" · "+c.head+(c.session&&c.trainToday?" à "+c.session.replace(/^0/,"").replace(":00"," h").replace(":"," h ")+(c.aConfirmer?", à confirmer":""):""),L=[heroWhy,c.text];
+  var title="Feu "+NAME[c.level]+" · "+c.head+(c.session&&c.trainToday?" à "+c.session.replace(/^0/,"").replace(":00"," h").replace(":"," h ")+(c.aConfirmer?planDay.fac?", facultatif":", à confirmer":""):""),L=[heroWhy,c.text];
   if(c.aConfirmer)L.push("Dis dans l’appli si tu joues.");
   var Yn=RQ().night(dkey(NOW-DAY));if(!Yn.pd&&!Yn.off&&Yn.pdAt>NOW)L.push("Petit-déjeuner vers "+REPAS.hm(Yn.pdAt)+".");
   if(window.__ILL)L.push("Début de maladie possible : "+window.__ILL+". Lève le pied et surveille la fièvre.");
@@ -4183,7 +4253,7 @@ function dayDetail(dk){
   var Q=RQ(),se=Q.creneau(dk),bad=/^bad/.test(d.kind),sk=!!((JR[dk]||{}).skip||(JR[dk]||{}).busy),op=d.opt||null;
   var h='<p class="small muted" style="margin:0 0 8px">'+esc(lab)+(isT?" · aujourd'hui":dk<todayKey?" · passé":"")+(bad&&se?" · "+Q.hF(se.s)+" à "+Q.hF(se.e):"")+'</p>'+(isT||sk?'':'<p style="margin:0 0 8px">'+esc(d.text)+'</p>')+
     (bad&&d.ch&&dk>todayKey&&!sk?'<p class="small muted" style="margin:0 0 8px">Charge prévue : '+Math.round(d.ch)+'. Le jour même, ton feu peut l’alléger.</p>':'')+
-    (bad&&d.inc&&dk>=todayKey&&!sk?'<p style="margin:0 0 10px">C’est les vacances : ce bad n’est pas sûr. Dis-moi si tu joues, tes repas et tes rappels suivront.</p><button type="button" class="bigbtn" data-joue="'+dk+'" style="margin-bottom:8px">Je joue</button>':'')+
+    (bad&&d.inc&&dk>=todayKey&&!sk?'<p style="margin:0 0 10px">'+(d.fac?"Dis-moi si tu joues : tes repas et tes rappels suivront.":"C’est les vacances : ce bad n’est pas sûr. Dis-moi si tu joues, tes repas et tes rappels suivront.")+'</p><button type="button" class="bigbtn" data-joue="'+dk+'" style="margin-bottom:8px">Je joue</button>':'')+
     (bad&&dk>=todayKey?'<button type="button" class="bigbtn'+(d.inc&&!sk?' sec2':'')+'" data-skip="'+dk+'">'+(sk?"Rétablir ce bad":d.inc?"Je n’y vais pas":"Je ne peux pas y aller")+'</button>'+(sk?'<p class="small muted" style="margin:8px 0 0">Annulé : tes repas et les autres séances de la semaine en tiennent compte.</p>':''):'')+
     (dk>todayKey&&dk<=dAdd(todayKey,14)&&window.__repasJour&&!pauseOf(dk)?window.__repasJour(window.__RPX,dk):'');
   if(d.dose&&d.dose!=="charge")h+='<div class="doseb"><b>Dosage</b><span>'+esc(d.dose)+'</span></div>';
@@ -4194,7 +4264,9 @@ function dayDetail(dk){
   if(isT){
     h+='<div class="doseb adapt"><b>'+esc(ad.head)+'</b><span>'+esc(ad.text)+'</span></div>';
   }
-  var tp=tourPhase(dk);if(tp)h+=tourHtml(tp,dk);
+  var tp=tourPhase(dk);
+  if(tp&&tp.kind==="match"&&dk<todayKey){var cz=compOf(dk)||{};h+='<div class="compbox"><div class="jh" style="margin-top:0">Ton tournoi ce jour-là</div>'+compQ(tp).map(function(q){return compSeg(dk,q,cz)}).join("")+'</div>'}
+  else if(tp)h+=tourHtml(tp,dk);
   /* suivi : les 14 derniers jours et aujourd'hui se cochent exercice par exercice */
   var canTick=dk<=todayKey&&dk>=dkey(NOW-14*DAY),JE=JR[dk]||{},EX=JE.exos||{};
   function blockHtml(b){var B=(PLAN.blocks||{})[b];if(!B)return "";
@@ -4243,6 +4315,7 @@ window.__openSheet=openSheet;
 if(window.__reopen){var rk=window.__reopen;window.__reopen=null;setTimeout(function(){openSheet(rk)},0)}
 if(!window.__wired){window.__wired=1;
 SHEET.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;if(t.closest("[data-close]")){closeSheet();return}
+  var cp1=t.closest("[data-comp]");if(cp1){var cq1=cp1.getAttribute("data-comp").split("|");window.__jcomp(cq1[0],cq1[1],cq1[2]);return}
   var jo1=t.closest("[data-joue]");if(jo1){window.__jjoue(jo1.getAttribute("data-joue"));return}
   var sk1=t.closest("[data-skip]");if(sk1){window.__jskip(sk1.getAttribute("data-skip"));return}
   var x=t.closest("[data-exo]"),y=t.closest("[data-exo-done]"),wl=t.closest("[data-ld]");
@@ -4274,6 +4347,7 @@ var appClick=function(e){
   var cdn=t.closest?t.closest("[data-cd]"):null;if(cdn&&window.__jcd){window.__jcd(+cdn.getAttribute("data-cd"));return}
   var pst=t.closest?t.closest("[data-post]"):null;if(pst&&window.__jpost){window.__jpost(+pst.getAttribute("data-post"));return}
   var gb=t.closest?t.closest("[data-gear]"):null;if(gb&&window.__jgear){window.__jgear(gb.getAttribute("data-gear"));return}
+  var cp0=t.closest?t.closest("[data-comp]"):null;if(cp0&&window.__jcomp){var cq0=cp0.getAttribute("data-comp").split("|");window.__jcomp(cq0[0],cq0[1],cq0[2]);return}
   var jo0=t.closest?t.closest("[data-joue]"):null;if(jo0&&window.__jjoue){window.__jjoue(jo0.getAttribute("data-joue"));return}
   var sk0=t.closest?t.closest("[data-skip]"):null;if(sk0&&window.__jskip){window.__jskip(sk0.getAttribute("data-skip"));return}
   var oj=t.closest?t.closest("[data-openjournal]"):null;if(oj){var tm=document.getElementById("todaymore");if(tm)tm.open=true;var jj=document.getElementById("journal");if(jj&&jj.scrollIntoView)jj.scrollIntoView({block:"start"});return}
