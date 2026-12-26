@@ -400,8 +400,11 @@ html.dark .tabbar{box-shadow:none;border-top:1px solid var(--line)}
 .tfield.rpf select{width:100%;min-height:42px;font:600 15px var(--ui);padding:6px 8px}
 .rpd{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .rpd select{min-height:42px;font:600 14px var(--ui);padding:6px}
-.rpn i{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
-.rpn u{display:block;height:100%;background:var(--accent)}
+.rpn i{height:10px;border-radius:99px;background:var(--line);overflow:hidden;position:relative}
+.rpn.rpax{margin:0 0 2px}
+.rpn.rpax i{background:none;overflow:visible;height:16px}
+.rpax s{position:absolute;top:0;text-decoration:none;font:500 12px/16px var(--ui);color:var(--muted);white-space:nowrap}
+.rpn u{display:block;height:100%;background:var(--nuit);border-radius:99px}
 .rpn small{color:var(--muted);font-size:12.5px}
 .rpx{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;border-top:1px solid var(--line);padding:8px 0}
 .rpk:first-child{border-top:0}
@@ -605,8 +608,8 @@ input[type=time]:focus,input[type=date]:focus,select:focus,.cform textarea:focus
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 @media (max-width:360px){.hero .vtitle{font-size:28px}.hero .mini b{font-size:17px}.jr>summary,.filr{grid-template-columns:42px 24px minmax(0,1fr) auto auto;gap:0 8px}}
 @font-face{font-family:"Hanken Grotesk";src:url(hanken.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{color-scheme:light;--teal:#0f8a9d;--rem:#8a3fc4;--awake:#eda321;--ui:"Hanken Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--num:"Hanken Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--bg:#ffffff;--card:#ffffff;--fg:#15181c;--fg2:#2b3036;--muted:#5d656e;--line:#e4e7ea;--soft:#f3f5f6;--fill:#eef1f3;--bar:#ffffff;--accent:#15181c;--on:#ffffff;--blue-soft:#eef1fb;--blue-t:#2f4088;--deep:#3b4fa3;--blue:#3b4fa3;--light:#9aa7dc;--green:#1a9a60;--green-t:#0a5e3a;--green-soft:#e6f3ec;--orange:#dd7a12;--orange-t:#8a4200;--orange-soft:#fdf0e4;--red:#cf3a2c;--red-t:#96201a;--red-soft:#fbe6e3;--hero-green:#0b7a4b;--hero-orange:#a34b00;--hero-red:#a3251b;--hero-blue:#3b4fa3;--hero-ink:#15181c;--p-green:#cfe8db;--p-orange:#f6dcc1;--p-red:#f4d5d1;--p-blue:#ccd4f0;--t-green:#0a5e3a;--t-orange:#7a3800;--t-red:#8a1c14;--t-blue:#2f4088;--tor:#f3c08f;--tor-s:#fbe7d3;--tor-t:#6b3300}
-html.dark{color-scheme:dark;--teal:#49c4d6;--rem:#c48bf0;--awake:#f3bd55;--bg:#12161a;--card:#181d22;--fg:#f2f4f5;--fg2:#d9dee2;--muted:#a6b0b8;--line:#2a3138;--soft:#1f252b;--fill:#262d34;--bar:#12161a;--accent:#f2f4f5;--on:#12161a;--blue-soft:#222a4a;--blue-t:#c3cdff;--deep:#93a5ff;--blue:#93a5ff;--light:#5d6fc4;--green:#45d493;--green-t:#7fe3b3;--green-soft:#17332a;--orange:#f0a35e;--orange-t:#ffc48c;--orange-soft:#38271a;--red:#ff7d70;--red-t:#ffaba2;--red-soft:#3d201d;--hero-green:#0b6a42;--hero-orange:#8f4200;--hero-red:#92211a;--hero-blue:#35468f;--hero-ink:#232a31;--p-green:#24493a;--p-orange:#4d331c;--p-red:#532824;--p-blue:#2f3a63;--t-green:#b9f0d4;--t-orange:#ffd9b0;--t-red:#ffc9c3;--t-blue:#dfe4ff;--tor:#f0a35e;--tor-s:#4a321d;--tor-t:#ffdcb8}
+:root{color-scheme:light;--teal:#0f8a9d;--rem:#8a3fc4;--awake:#eda321;--ui:"Hanken Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--num:"Hanken Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--bg:#ffffff;--card:#ffffff;--fg:#15181c;--fg2:#2b3036;--muted:#5d656e;--line:#e4e7ea;--soft:#f3f5f6;--fill:#eef1f3;--bar:#ffffff;--accent:#15181c;--on:#ffffff;--blue-soft:#eef1fb;--blue-t:#2f4088;--deep:#3b4fa3;--blue:#3b4fa3;--light:#9aa7dc;--green:#1a9a60;--green-t:#0a5e3a;--green-soft:#e6f3ec;--orange:#dd7a12;--orange-t:#8a4200;--orange-soft:#fdf0e4;--red:#cf3a2c;--red-t:#96201a;--red-soft:#fbe6e3;--hero-green:#0b7a4b;--hero-orange:#a34b00;--hero-red:#a3251b;--nuit:#1f2a63;--hero-blue:#3b4fa3;--hero-ink:#15181c;--p-green:#cfe8db;--p-orange:#f6dcc1;--p-red:#f4d5d1;--p-blue:#ccd4f0;--t-green:#0a5e3a;--t-orange:#7a3800;--t-red:#8a1c14;--t-blue:#2f4088;--tor:#f3c08f;--tor-s:#fbe7d3;--tor-t:#6b3300}
+html.dark{color-scheme:dark;--teal:#49c4d6;--rem:#c48bf0;--awake:#f3bd55;--bg:#12161a;--card:#181d22;--fg:#f2f4f5;--fg2:#d9dee2;--muted:#a6b0b8;--line:#2a3138;--soft:#1f252b;--fill:#262d34;--bar:#12161a;--accent:#f2f4f5;--on:#12161a;--blue-soft:#222a4a;--blue-t:#c3cdff;--deep:#93a5ff;--blue:#93a5ff;--light:#5d6fc4;--green:#45d493;--green-t:#7fe3b3;--green-soft:#17332a;--orange:#f0a35e;--orange-t:#ffc48c;--orange-soft:#38271a;--red:#ff7d70;--red-t:#ffaba2;--red-soft:#3d201d;--hero-green:#0b6a42;--hero-orange:#8f4200;--hero-red:#92211a;--nuit:#2b3a86;--hero-blue:#35468f;--hero-ink:#232a31;--p-green:#24493a;--p-orange:#4d331c;--p-red:#532824;--p-blue:#2f3a63;--t-green:#b9f0d4;--t-orange:#ffd9b0;--t-red:#ffc9c3;--t-blue:#dfe4ff;--tor:#f0a35e;--tor-s:#4a321d;--tor-t:#ffdcb8}
 [data-lv]{--h:var(--hero-blue);--hp:var(--p-blue);--ht:var(--t-blue)}
 [data-lv=green]{--h:var(--hero-green);--hp:var(--p-green);--ht:var(--t-green)}
 [data-lv=orange]{--h:var(--hero-orange);--hp:var(--p-orange);--ht:var(--t-orange)}
@@ -635,12 +638,18 @@ textarea{font-family:var(--ui)}
 .hza button{flex:1 1 0;min-width:0;min-height:46px;border:1px solid #ffffffbf;border-radius:99px;background:transparent;color:#fff;font:600 15px/1.2 var(--ui);padding:0 12px;cursor:pointer}
 .hza .rpgo,.hza .rpgh:only-child{background:#fff!important;border-color:#fff;color:#2f4088!important}
 .hza .rpgh{background:transparent;color:#fff}
+.hza .rpgo:not(:only-child){flex-grow:1.9}
 .arc{display:block;width:100%;height:auto;margin:10px 0 0;overflow:visible}
 .arc .af{fill:#fff;opacity:.36}
 .arc .ap{fill:#fff}
 .arc text{fill:#fff;font:600 15px var(--ui)}
 .arc text.ab{font-size:46px;letter-spacing:-.03em}
 .arc text:not(.ab){font-variant-numeric:tabular-nums}
+.arcl{display:flex;justify-content:space-between;gap:12px;color:#fff;margin-top:4px}
+.arcl span{display:flex;flex-direction:column}
+.arcl span:last-child{text-align:right}
+.arcl small{font-size:14px;line-height:1.3}
+.arcl b{font-size:19px;font-weight:600;line-height:1.25;font-variant-numeric:tabular-nums}
 .vf{display:block;width:100%;height:auto;margin-top:12px;overflow:visible}
 .vf .vl{fill:none;stroke:#fff;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
 .vf .vb{fill:none;stroke:#fff;stroke-width:1.4;stroke-dasharray:4 5;opacity:.75}
@@ -766,6 +775,12 @@ html.dark .rb.to+b{color:#2b1400}
 .ruban .jbody .rpgo2{padding:0 14px;font-size:15px}
 .rbf{position:absolute;top:-.6px;bottom:-.6px;background:var(--hp)}
 .rbf.on{background:var(--h)}
+.rbf.nu{background:var(--nuit)}
+.rb.nu path{fill:var(--nuit)}
+.lune{position:relative;width:22px;height:22px;fill:#fff}
+.ruban .jr.nuit>summary{min-height:96px}
+.ruban .jr.nuit .jm{background:var(--nuit);color:#fff;border-radius:16px;padding:10px 14px 11px}
+.ruban .jr.nuit .jm small{color:#fff}
 .rpi>.muted{white-space:nowrap}
 .card{background:var(--card);min-width:0;border:1px solid var(--line);box-shadow:none;border-radius:18px;padding:16px}
 .card h2{line-height:1.25;text-transform:none;color:var(--fg);font-family:var(--ui);font-size:18px;font-weight:600;letter-spacing:-.01em}
@@ -826,7 +841,7 @@ html.dark .tabbar button[aria-selected="true"]::before{background:var(--green)}
 </div>
 <script>
 window.DATA = /*DATA*/null;
-window.__BUILD = "a745377-1798308991";   /* remplacé à la publication par le numéro de version (voir publish-app.yml) */
+window.__BUILD = "9ed7e54-1798309432";   /* remplacé à la publication par le numéro de version (voir publish-app.yml) */
 </script>
 <script id="repascore">
 /* Moteur des repas : UNE seule logique pour l'onglet Repas (page) et les notifications (repas_notify.js lit ce bloc).
@@ -1261,14 +1276,22 @@ function steps(Q,S){
   L.push({k:"din",t:N.dEnd?N.dEnd:N.din,done:!!N.dEnd,past:false,n:"Dîner"});
   var nx=null;L.forEach(function(x){if(!nx&&!x.done&&!x.past)nx=x});S.nx=nx;return L}
 
+/* l'arc du jeûne de nuit : de la fin du dîner au petit-déjeuner, le volant à l'heure qu'il est, le temps passé sans manger au milieu */
+/* durée visée : l'objectif, ou moins si le petit-déjeuner arrive avant ; jamais plus, même quand le réveil est tard */
+function vise(A){return Math.min(A.gap,A.goal)}
+function arcNuit(A,t){
+  var a=A.dEnd,b=Math.max(A.pdAt,a+H),el=Math.max(0,t-a),left=vise(A)-el;
+  return FIL.arc({wf:function(u){return FIL.wa(enAt(a+u*(b-a)))},now:Math.min(1,el/(b-a)),big:P.dur(el),small:"sans manger",small2:A.off?"":left>0?"encore "+P.dur(left):"tu peux manger",
+      aria:"Jeûne de nuit : "+P.dur(el)+" sans manger depuis "+P.hm(a)+", petit-déjeuner vers "+P.hm(A.pdAt)})+
+    '<div class="arcl"><span><small>Dîner fini</small><b>'+P.hm(a)+'</b></span><span><small>Petit-déjeuner</small><b>'+(A.pdType==="lib"&&t<A.pdAt?"au réveil":P.hm(A.pdAt))+'</b></span></div>'}
 function hero(Q,S){
-  var N=S.N,Y=S.Y,lab,msg,sub="",act="";
+  var N=S.N,Y=S.Y,lab,msg,sub="",act="",arc="";
   if(S.mode==="nuit"||S.mode==="matin"){
     var A=S.mode==="nuit"?N:Y,el=S.t-A.dEnd,left=A.pdAt-S.t;
-    lab=S.mode==="nuit"?"Nuit en cours.":"Ce matin.";
-    msg=left>0&&!A.off?"Petit&#8209;déjeuner vers "+P.hm(A.pdAt)+".":"Petit&#8209;déjeuner quand tu veux.";
-    sub=(A.off?esc(A.why):"Dîner fini à "+P.hm(A.dEnd)+"."+(left>0?" Encore "+P.dur(left)+".":"")+(A.pdType==="lib"?"":" À la maison jusqu’à "+P.hm(A.pdLim)+"."))+(left>0?" Vraiment faim avant ? Mange, ça ne gâche rien.":"");
-    act=(el>6*H?btn("pd","Je prends mon petit-déjeuner",null,"rpgo"):"")+btn("encore","J’ai remangé depuis",null,"rpgh");
+    var fini=!A.off&&el>=vise(A)||S.mode==="matin"&&left<=0;
+    lab=fini?"Petit&#8209;déjeuner :":"Jeûne en cours.";msg=fini?"c’est le moment.":A.off?"Petit&#8209;déjeuner quand tu veux.":A.pdType==="lib"?"Petit&#8209;déjeuner à ton réveil.":"Petit&#8209;déjeuner vers "+P.hm(A.pdAt)+".";arc=arcNuit(A,S.t);
+    sub=(A.off?esc(A.why):A.pdType==="lib"?"":"À la maison jusqu’à "+P.hm(A.pdLim)+".")+(fini?"":" Vraiment faim avant ? Mange, ça ne gâche rien.");
+    act=(el>6*H?btn("pd","Je prends mon petit-déjeuner",null,"rpgo"):"")+btn("encore","J’ai remangé",null,"rpgh")+(S.mode==="nuit"&&A.off==="libre"&&el<6*H?btn("off","Viser "+A.goal/H+" h",null,"rpgh"):"");
   }else{
     var x=S.nx,late=x&&x.t<S.t;lab="Prochaine étape :";
     msg=x.n.replace("-","&#8209;")+(late?" : c’est le moment.":" à "+P.hm(x.t)+".");
@@ -1276,31 +1299,37 @@ function hero(Q,S){
     else if(x.k==="dej")sub=N.ses?"Repas complet avec des féculents : c’est lui qui prépare la séance de "+P.hm(N.ses.s)+".":"Repas complet : protéines, légumes et féculents selon ta faim.";
     else if(x.k==="coll"){sub=esc(P.idee("coll",S.eve,Q.C).t)+". Séance à "+P.hm(N.ses.s)+".";act=btn("co","Collation prise",null,"rpgo")}
     else if(x.k==="ses")sub="Fin vers "+P.hm(N.ses.e)+", dîner vers "+P.hm(N.din)+".";
-    else{sub=(N.ses?"Séance finie vers "+P.hm(N.ses.e)+", puis "+N.cui+" min pour rentrer et cuisiner. ":"")+(N.off?esc(N.why):"Ensuite, petit-déjeuner "+(N.pdType==="lib"?"à ton réveil":"vers "+P.hm(N.pdAt))+".");act=btn("fin","J’ai fini de dîner",null,"rpgo")}
+    else{sub=(N.ses?"Séance finie vers "+P.hm(N.ses.e)+", puis "+N.cui+" min pour rentrer et cuisiner. ":"")+(N.off?esc(N.why):"Ensuite, jeûne de "+P.dur(vise(N))+(N.pdType==="lib"?", puis petit-déjeuner à ton réveil.":" jusqu’au petit-déjeuner, vers "+P.hm(N.pdAt)+"."));act=btn("fin","J’ai fini de dîner",null,"rpgo")}
   }
-  return '<section class="hz" id="rphero"><h2 class="vtitle"><span class="nowlab'+(S.mode==="jour"?" sr":"")+'">'+lab+'</span> '+msg+'</h2><p class="vwhy">'+sub+'</p>'+(act?'<div class="hza">'+act+'</div>':'')+'</section>'}
+  return '<section class="hz" id="rphero"><h2 class="vtitle"><span class="nowlab'+(S.mode==="jour"?" sr":"")+'">'+lab+'</span> '+msg+'</h2>'+(sub?'<p class="vwhy">'+sub+'</p>':'')+arc+(act?'<div class="hza">'+act+'</div>':'')+'</section>'}
+
+var LUNE='<svg class="lune" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.8 8.8 0 0 1 9.4 3.5a8.8 8.8 0 1 0 11.1 11.1Z"/></svg>';
+function nuitTxt(D,C){return '<p class="rpi">'+(D.off?esc(D.why):"De la fin du dîner, vers "+P.hm(D.dEnd||D.dinEnd)+", au petit-déjeuner, "+(D.pdType==="lib"?"à ton réveil":"vers "+P.hm(D.pdAt))+".")+'</p>'+
+  (D.off?"":'<p class="rpi">Ton objectif : <b>'+C.cib+' h</b> un soir de repos, <b>'+C.cibB+' h</b> un soir de bad.'+(D.gap<D.goal-15*M?" Cette nuit, c’est un peu moins : ton petit-déjeuner passe avant la durée.":"")+'</p>')+
+  '<p class="rpi">Eau et tisane quand tu veux. Vraiment faim ? Mange, ça ne gâche rien.</p><button type="button" class="linkbtn" data-voir="Repas : Réglages des repas">Changer la durée</button>'}
 
 /* le ruban des repas : ce qui vient, avec ton énergie en épaisseur ; ce qui est passé reste en dessous, à corriger au besoin */
 function dayList(Q,S){
   var L=steps(Q,S),N=S.N,Y=S.Y,C=Q.C,E=window.__EN||{};
   var av=[],ap=[];L.forEach(function(x){(x.done||x.past||(S.mode==="nuit")?av:ap).push(x)});
   if(S.mode==="nuit"){var nx=P.add(S.eve,1),M=Q.night(nx);ap.push({k:"pd1",t:N.pdAt,n:"Petit-déjeuner",d:N});ap.push({k:"dej1",t:M.dej,n:"Déjeuner",d:M});if(M.ses){ap.push({k:"coll1",t:M.coll,n:"Collation",d:M});ap.push({k:"ses1",t:M.ses.s,n:M.ses.t,d:M})}ap.push({k:"din1",t:M.din,n:"Dîner",d:M})}
-  else ap.push({k:"pd1",t:N.pdAt,n:"Demain matin",d:N});
-  var W=ap.map(function(x){return FIL.wr(enAt(x.t))}),w0=FIL.wr(E.known?E.now:50);
+  else{ap.push({k:"nuit1",t:N.dinEnd,n:"Jeûne de nuit",d:N});ap.push({k:"pd1",t:N.pdAt,n:"Demain matin",d:N})}
+  var W=ap.map(function(x){return x.k==="nuit1"?Math.max(38,FIL.wr(enAt((x.t+N.pdAt)/2))):FIL.wr(enAt(x.t))}),w0=FIL.wr(E.known?E.now:50);
   var leg=!E.known?"":S.mode==="nuit"?"Le fil grossit : tu te recharges.":E.now>=50?"Fil épais : tu as de l’énergie.":"Fil fin : peu d’énergie.";
-  function rb(i){var x=ap[i],ses=/^ses/.test(x.k),fin=i===ap.length-1;var wb=(W[i]+(fin?W[i]*.9:W[i+1]))/2;return {c:ses?"sess":"",f:fin?"":'<i class="rbf'+(ses?" on":"")+'" style="left:'+(102-wb/2).toFixed(1)+'px;width:'+wb.toFixed(1)+'px"></i>',h:FIL.ruban(i?W[i-1]:2*Math.max(26,w0)-W[0],W[i],fin?W[i]*.9:W[i+1],ses?"on":"pa",fin)+(E.known&&W[i]>=30?'<b>'+Math.round(enAt(x.t))+'</b>':'')}}
+  function rb(i){var x=ap[i],ses=/^ses/.test(x.k),nu=x.k==="nuit1",fin=i===ap.length-1;var wb=(W[i]+(fin?W[i]*.9:W[i+1]))/2;return {c:ses?"sess":nu?"nuit":"",f:fin?"":'<i class="rbf'+(ses?" on":nu?" nu":"")+'" style="left:'+(102-wb/2).toFixed(1)+'px;width:'+wb.toFixed(1)+'px"></i>',h:FIL.ruban(i?W[i-1]:2*Math.max(26,w0)-W[0],W[i],fin?W[i]*.9:W[i+1],ses?"on":nu?"nu":"pa",fin)+(nu?LUNE:E.known&&W[i]>=30?'<b>'+Math.round(enAt(x.t))+'</b>':'')}}
   function one(x,i){return un(x,i==null?null:rb(i))}
   return '<div class="ruban" id="rplist">'+FIL.bouche(Math.max(26,w0),leg)+ap.map(one).join("")+'</div>'+(av.length?'<h2 class="sect">Plus tôt</h2><div class="jlist" id="rppast">'+av.map(function(x){return one(x,null)}).join("")+'</div>':'');
   function un(x,rbn){
     if(x.d){var D=x.d,s1="",b1="",kk=x.k.slice(0,-1);
-      if(kk==="pd"){s1=(x.n==="Demain matin"?"Petit-déjeuner":"")+(D.pdType==="lib"?(x.n==="Demain matin"?" au réveil":"À ton réveil"):x.n==="Demain matin"?"":"Jusqu’à "+P.hm(D.pdLim));b1=ideaH("pdg",P.add(S.eve,1),C)}
+      if(kk==="nuit"){s1=D.off?"Sans objectif ce soir":P.dur(vise(D))+" sans manger, "+(D.pdType==="lib"?"puis petit-déjeuner au réveil":D.gap>D.goal+15*M?"petit-déjeuner dès&nbsp;"+P.hm(D.pdAt):"jusqu’à&nbsp;"+P.hm(D.pdAt));b1=nuitTxt(D,C)}
+      else if(kk==="pd"){s1=(x.n==="Demain matin"?"Petit-déjeuner":"")+(D.pdType==="lib"?(x.n==="Demain matin"?" au réveil":"À ton réveil"):x.n==="Demain matin"?"":"Jusqu’à "+P.hm(D.pdLim));b1=ideaH("pdg",P.add(S.eve,1),C)}
       else if(kk==="dej"){s1=D.ses?"Avec des féculents":"Complet, à ta faim";b1='<p class="rpi">Une part de protéines (poulet, thon, œufs), des légumes, et des féculents '+(D.ses?"en bonne quantité.":"selon ta faim.")+'</p>'}
       else if(kk==="coll"){s1=esc(P.idee("coll",P.add(S.eve,1),C).t);b1=ideaH("coll",P.add(S.eve,1),C)}
       else if(kk==="ses"){s1="Fin vers "+P.hm(D.ses.e);b1='<p class="rpi">Bois pendant la séance.</p>'}
       else{s1=D.ses?D.cui+" min après la séance":D.off?"Sans objectif":"À ta faim";b1=ideaH(D.tard?"tard":"din",P.add(S.eve,1),C)}
       return row(x.k,"todo",x.n,s1,P.hm(x.t),b1,rbn)}
     var st=x.done?"ok":x.k==="dej"||x.k==="ses"?"nul":x===S.nx?"now":"todo",sub="",b="";
-    if(x.k==="pd"){sub=x.done?"Pris"+(Y.dEnd?" après "+P.dur(Y.pd-Y.dEnd):""):x.past?"Pas noté":Y.pdType==="lib"?"À ton réveil":"Jusqu’à "+P.hm(Y.pdLim);
+    if(x.k==="pd"){sub=x.done?"Pris"+(Y.dEnd?" après "+P.dur(Y.pd-Y.dEnd)+" de jeûne":""):x.past?"Pas noté":Y.pdType==="lib"?"À ton réveil":"Jusqu’à "+P.hm(Y.pdLim);
       b=(x.done?'<label class="tfield rpf"><span>Heure</span><input type="time" id="rp-pd" data-rpt="pd|'+S.eve+'" value="'+P.hm(Y.pd)+'"></label>'+trop("pd")+btn("pdx","Annuler",null,"linkbtn"):btn("pd","Je prends mon petit-déjeuner",null,"rpgo2"))+ideaH("pdg",S.eve,C)+(Y.pdType==="lib"?"":'<p class="rpi muted small">Pas eu le temps chez toi ? Emporte une banane, un skyr et du pain, puis prends un déjeuner plus copieux.</p>')}
     else if(x.k==="dej"){sub=N.ses?"Avec des féculents":"Complet, à ta faim";b='<p class="rpi">Une part de protéines (poulet, thon, œufs), des légumes, et des féculents '+(N.ses?"en bonne quantité : pâtes, riz, pommes de terre ou pain.":"selon ta faim.")+'</p>'}
     else if(x.k==="coll"){sub=x.done?"Prise":esc(P.idee("coll",S.eve,C).t);b=btn("co",x.done?"Annuler":"Collation prise",null,x.done?"linkbtn":"rpgo2")+ideaH("coll",S.eve,C)}
@@ -1334,9 +1363,11 @@ window.__repasJour=function(ctx,dk){
 
 function nights(Q,S){
   var L=[];for(var i=1;i<=21&&L.length<10;i++){var n=Q.night(P.add(S.eve,-i));if(n.dEnd&&n.pd&&n.pd>n.dEnd&&n.pd-n.dEnd<20*H)L.push(n)}
-  var b=L.length?L.map(function(n){var g=n.pd-n.dEnd,e=+Q.R(P.add(n.dk,1)).en;
-    return '<div class="rpn"><span>'+fd(n.dk,{weekday:"short",day:"numeric"})+'</span><i><u style="width:'+Math.min(100,g/(14*H)*100).toFixed(0)+'%"></u></i><b>'+P.dur(g)+'</b><small>'+(e?["","à plat","moyenne","bonne"][e]:"")+'</small></div>'}).join("")+'<p class="rpi muted small">À droite : ton énergie au réveil. Une nuit plus longue n’est pas une meilleure nuit : 10 à 12 h suffisent.</p>':'<p class="rpi muted">Ta première nuit apparaîtra quand tu auras noté un dîner puis un petit-déjeuner.</p>';
-  return sec("Tes dernières nuits",L.length?"Dernière : "+P.dur(L[0].pd-L[0].dEnd):"Rien de noté pour l’instant",b)}
+  function pos(n,t){return Math.max(0,Math.min(100,(t-P.at(n.dk,"18:00"))/(20*H)*100))}
+  var b=L.length?'<div class="rpn rpax" aria-hidden="true"><span></span><i><s style="left:0">18 h</s><s style="left:30%">minuit</s><s style="left:60%">6 h</s><s style="left:90%">midi</s></i></div>'+L.map(function(n){var g=n.pd-n.dEnd,e=+Q.R(P.add(n.dk,1)).en,a=pos(n,n.dEnd),z=pos(n,n.pd);
+    return '<div class="rpn"><span>'+fd(n.dk,{weekday:"short",day:"numeric"})+'</span><i title="De '+P.hm(n.dEnd)+' à '+P.hm(n.pd)+'"><u style="margin-left:'+a.toFixed(0)+'%;width:'+Math.max(4,z-a).toFixed(0)+'%"></u></i><b>'+P.dur(g)+'</b><small>'+(e?["","à plat","moyenne","bonne"][e]:"")+'</small></div>'}).join("")+'<p class="rpi muted small">La barre va de la fin du dîner au petit-déjeuner. À droite : ton énergie au réveil. Un jeûne plus long n’est pas meilleur : 10 à 12 h suffisent.</p>':
+    '<p class="rpi muted">'+(S.N.dEnd?"Ton premier jeûne est en cours. Il s’affichera ici dès que tu auras noté ton petit-déjeuner.":"Note la fin de ton dîner, puis ton petit-déjeuner : la durée s’affichera ici.")+'</p>';
+  return sec("Tes jeûnes de nuit",L.length?"Dernier : "+P.dur(L[0].pd-L[0].dEnd):S.N.dEnd?"Le premier est en cours":"Rien de noté pour l’instant",b)}
 
 function ideas(Q){
   var C=Q.C,G=[["din","Dîners après le bad"],["tard","Quand il est tard"],["coll","Collations"],["pdg","Petits-déjeuners"]];
@@ -1346,7 +1377,7 @@ var SRC=[["Perte de gras localisée : 13 études","https://doi.org/10.5114/HM.20
 function why(){
   return sec("Perdre du gras sans manquer d’énergie","Ce qui marche, ce qui ne marche pas",
     '<p class="rpi"><b>On ne choisit pas l’endroit.</b> Le bas du ventre part quand la masse grasse totale baisse, pas grâce aux abdos ni à une heure de repas.</p>'+
-    '<p class="rpi"><b>La nuit sans manger n’est pas magique.</b> Elle aide surtout si elle remplace le grignotage du soir. À calories égales, l’heure ne change pas grand-chose.</p>'+
+    '<p class="rpi"><b>Le jeûne de nuit n’est pas magique.</b> Il aide surtout s’il remplace le grignotage du soir. À calories égales, l’heure ne change pas grand-chose.</p>'+
     '<p class="rpi"><b>Tu ne sautes aucun repas.</b> Sans petit-déjeuner, des sportifs entraînés ont été environ 3 % moins puissants le soir, même en compensant le midi. Et toi, tu joues le soir.</p>'+
     '<h3>Tes leviers, sans manger moins aux repas</h3><p class="rpi">1. Des protéines à chaque repas : poulet, thon, œufs, skyr.<br>2. Des féculents surtout autour du bad, des légumes en plus les jours de repos.<br>3. Le soir, si tu grignotes devant un écran : un fruit ou un yaourt à la place.<br>4. Peu de boissons sucrées et d’alcool.<br>5. Tes séances de renfo, pour garder le muscle, et ton sommeil.</p>'+
     '<p class="rpi">C’est lent, et c’est normal : juge sur 2 ou 3 mois, jamais la semaine d’un tournoi.</p>'+
@@ -1363,10 +1394,10 @@ function notifs(Q,S){
 function settings(Q){
   var C=Q.C,f=function(k,l,v){return '<label class="tfield rpf"><span>'+l+'</span><input type="time" id="rpc-'+k.replace(/\W/g,"-")+'" data-rpc="'+k+'" value="'+esc(v)+'"></label>'},
     s=function(k,l,v,o){return '<label class="tfield rpf"><span>'+l+'</span><select id="rpc-'+k+'" data-rpc="'+k+'">'+o.map(function(x){return '<option value="'+x[0]+'"'+(+v===x[0]?" selected":"")+'>'+x[1]+'</option>'}).join("")+'</select></label>'};
-  return sec("Réglages des repas","Heures habituelles, objectifs de nuit",
+  return sec("Réglages des repas","Heures habituelles, durée du jeûne",
     '<h3>Petit-déjeuner à la maison</h3>'+f("pd.ent.0","Entreprise : dès",C.pd.ent[0])+f("pd.ent.1","Entreprise : au plus tard",C.pd.ent[1])+f("pd.eseo.0","ESEO : dès",C.pd.eseo[0])+f("pd.eseo.1","ESEO : au plus tard",C.pd.eseo[1])+f("pd.lib.0","À la maison : dès",C.pd.lib[0])+f("pd.lib.1","À la maison : au plus tard",C.pd.lib[1])+
     '<h3>Autres repas</h3>'+f("dej","Déjeuner",C.dej)+f("din","Dîner sans séance",C.din)+s("cui","Dîner après la séance",C.cui,[[30,"30 min après"],[45,"45 min après"],[60,"1 h après"]])+s("coll","Collation",C.coll,[[60,"1 h avant"],[90,"1 h 30 avant"],[120,"2 h avant"]])+
-    '<h3>Nuit visée entre dîner et petit-déjeuner</h3>'+s("cib","Soir de repos",C.cib,[[10,"10 h"],[11,"11 h"],[12,"12 h"],[13,"13 h"]])+s("cibB","Soir de séance",C.cibB,[[9,"9 h"],[10,"10 h"],[11,"11 h"]])+
+    '<h3>Durée du jeûne de nuit</h3>'+s("cib","Soir de repos",C.cib,[[10,"10 h"],[11,"11 h"],[12,"12 h"],[13,"13 h"]])+s("cibB","Soir de séance",C.cibB,[[9,"9 h"],[10,"10 h"],[11,"11 h"]])+
     '<p class="rpi muted small">Si l’heure limite du petit-déjeuner arrive avant, c’est elle qui gagne : tu ne sautes jamais ce repas.</p>'+
     '<h3>Fin réelle des séances</h3>'+f("fin.2","Mardi",(C.fin||{})["2"]||"")+f("fin.3","Mercredi",(C.fin||{})["3"]||"")+f("fin.4","Jeudi",(C.fin||{})["4"]||"")+'<p class="rpi muted small">Vide : l’heure de ton agenda. Le jeudi est réglé d’après tes séances Garmin.</p>')}
 
@@ -1384,7 +1415,7 @@ window.__repasDay=function(ctx){
 window.__repasPanel=function(ctx){
   X=ctx;try{
     var Q=Q0(),S=state(Q);steps(Q,S);
-    return [hero(Q,S),dayList(Q,S),energy(Q,S),adapt(Q,S),nights(Q,S),notifs(Q,S),ideas(Q),why(),settings(Q)].filter(Boolean);
+    return [hero(Q,S),dayList(Q,S),energy(Q,S),nights(Q,S),adapt(Q,S),notifs(Q,S),ideas(Q),why(),settings(Q)].filter(Boolean);
   }catch(e){console.error(e);return ['<div class="warn">L’onglet Repas n’a pas pu s’afficher ('+esc(e.message)+').</div>']}};
 
 /* ---------- enregistrement ---------- */
