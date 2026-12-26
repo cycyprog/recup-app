@@ -687,6 +687,28 @@ html.dark .tabbar{box-shadow:none;border-top:1px solid var(--line)}
 .calcell{border-radius:14px}
 .drow{border-bottom-color:var(--line)}
 .meter{border-radius:99px}
+/* ===== onglet Repas ===== */
+.rph{background:#7c5cff;color:#fff;border-radius:22px;padding:16px}
+.rpm{font-size:25px;font-weight:800;line-height:1.15;letter-spacing:-.02em;margin:4px 0 6px;text-wrap:balance}
+.rps{font-size:14.5px;line-height:1.45}
+.rpa{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.rpa button{min-height:48px;border:0;border-radius:99px;padding:0 18px;font:700 15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+.rpgo{background:#fff;color:#4a2fc0;flex:1 1 auto}.rpgh{background:#6a4cf0;color:#fff}
+.rpbar{display:block;height:10px;border-radius:99px;background:#5b3fe0;margin-top:12px;overflow:hidden}.rpbar i{display:block;height:100%;border-radius:99px;background:#fff}
+.rpends{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-top:4px}
+.rpgo2{display:block;width:100%;min-height:46px;border:0;border-radius:99px;background:var(--accent);color:#fff;font:700 15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer;margin:4px 0 8px}
+.rpi{margin:8px 0;font-size:14.5px;line-height:1.45}.rpi.small{font-size:13px}.rpi a{color:var(--accent)}
+.chip.rpt{font-size:13px;font-variant-numeric:tabular-nums}
+.rps4 button,.seg button small{white-space:nowrap}.rps4 button{font-size:13px;padding:0 2px}.seg button small{display:block;font-weight:500;font-size:12px;opacity:.85}
+.rpadd{display:flex;align-items:center;gap:8px}.rpadd input{flex:1;min-width:0;min-height:42px;padding:6px 8px;font:600 16px -apple-system,system-ui,sans-serif}
+.tfield.rpf{grid-template-columns:1fr 140px}.tfield.rpf select{width:100%;min-height:42px;font:600 15px -apple-system,system-ui,sans-serif;padding:6px 8px}
+.rpd{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.rpd b{font-size:15px}.rpd small{display:block;color:var(--muted);font-size:13px;line-height:1.4}.rpd select{min-height:42px;font:600 14px -apple-system,system-ui,sans-serif;padding:6px}
+.rpn{display:grid;grid-template-columns:62px minmax(0,1fr) 66px 60px;gap:8px;align-items:center;font-size:13.5px;margin:7px 0}.rpn i{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.rpn u{display:block;height:100%;background:var(--accent)}.rpn small{color:var(--muted);font-size:12.5px}
+.rpx{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;border-top:1px solid var(--line);padding:8px 0}.rpx p{margin:0;font-size:14.5px;line-height:1.45}.rpx .linkbtn{flex:none;font-size:13px}
+.rpk{display:flex;justify-content:space-between;align-items:center;min-height:46px;border-top:1px solid var(--line);font-size:15px}.rpk:first-child{border-top:0}.rpk input{width:24px;height:24px;accent-color:var(--accent)}
+.rpv{display:flex;gap:10px;font-size:14.5px;padding:5px 0}.rpv b{flex:none;width:92px;font-variant-numeric:tabular-nums}
+.rowsub.rp0{margin-left:0}
+.syncchip.red{background:var(--red-soft);color:var(--red-t)}
 </style>
 </head>
 <body>
@@ -708,7 +730,336 @@ html.dark .tabbar{box-shadow:none;border-top:1px solid var(--line)}
 </div>
 <script>
 window.DATA = /*DATA*/null;
-window.__BUILD = "13a8788-1795450791";   /* remplacé à la publication par le numéro de version (voir publish-app.yml) */
+window.__BUILD = "f5a2774-1798286879";   /* remplacé à la publication par le numéro de version (voir publish-app.yml) */
+</script>
+<script id="repascore">
+/* Moteur des repas : UNE seule logique pour l'onglet Repas (page) et les notifications (repas_notify.js lit ce bloc).
+   Règle de base : le jeûne s'adapte au petit-déjeuner, jamais l'inverse. Aucun calcul de calories, aucun repas supprimé.
+   Données : journal.days[date].repas = {t:type de jour, s/fin:séance ajoutée ou fin modifiée, cui:minutes avant de manger, off:soirée libre,
+   dEnd:fin du dîner (ISO), pd:petit-déjeuner (ISO), co:collation prise, en:énergie 1 à 3} ; repasCfg = réglages (le jour le plus récent fait foi). */
+var REPAS=(function(){
+var TZ="Europe/Paris",H=36e5,M=6e4;
+var DEF={dej:"12:30",din:"19:30",dur:30,cui:45,coll:90,cib:12,cibB:10,
+  pd:{ent:["07:30","08:30"],eseo:["07:00","07:30"],lib:["09:30","11:00"]},
+  sem:{"0":"lib","1":"ent","2":"ent","3":"ent","4":"ent","5":"ent","6":"lib"},eseo:[],
+  fin:{"4":"21:30"},bad:{"2":["19:00","20:30"],"3":["18:30","20:00"],"4":["19:30","21:30"]},
+  notif:{coll:true,din:true,fin:true,pd:true},hide:[]};
+function dkey(t){return new Date(t).toLocaleDateString("sv-SE",{timeZone:TZ})}
+function off(t){var s=new Date(t).toLocaleString("sv-SE",{timeZone:TZ});return Date.parse(s.replace(" ","T")+"Z")-Math.floor(t/1000)*1000}
+function at(dk,hm){var u=Date.parse(dk+"T"+hm+":00Z"),t=u-off(u);return u-off(t)}
+function add(dk,n){return new Date(Date.parse(dk+"T12:00:00Z")+n*864e5).toISOString().slice(0,10)}
+function dow(dk){return new Date(dk+"T12:00:00Z").getUTCDay()}
+function hm(t){return new Date(t).toLocaleTimeString("fr-FR",{timeZone:TZ,hour:"2-digit",minute:"2-digit"})}
+function dur(ms){var m=Math.max(0,Math.round(ms/M)),h=Math.floor(m/60);return h?h+" h"+(m%60?" "+String(m%60).padStart(2,"0"):""):m+" min"}
+function monday(dk){return add(dk,-((dow(dk)+6)%7))}
+function okT(s){return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s||""))}
+/* jours fériés français : comme un jour à la maison */
+function ferie(dk){
+  var y=+dk.slice(0,4),md=dk.slice(5);if(["01-01","05-01","05-08","07-14","08-15","11-01","11-11","12-25"].indexOf(md)>=0)return true;
+  var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;
+  var P=y+"-"+String(Math.floor(n/31)).padStart(2,"0")+"-"+String(n%31+1).padStart(2,"0");
+  return dk===add(P,1)||dk===add(P,39)||dk===add(P,50)}
+var IDEES=[
+  {id:"d1",k:"din",m:10,t:"Riz, thon et maïs",x:"Riz précuit au micro-ondes, 1 boîte de thon, maïs, huile d’olive. Un yaourt et un fruit après."},
+  {id:"d2",k:"din",m:10,t:"Wraps au poulet",x:"2 ou 3 galettes, poulet déjà cuit, crudités, fromage frais. Complète avec du pain et un fruit."},
+  {id:"d3",k:"din",m:15,t:"Pâtes thon et tomate",x:"Pâtes, 1 boîte de thon, sauce tomate, un peu de fromage. Prépare le double pour le lendemain midi."},
+  {id:"d4",k:"din",m:15,t:"Semoule, poulet et légumes",x:"Semoule (5 minutes), émincés de poulet à la poêle, légumes surgelés, huile d’olive."},
+  {id:"d5",k:"din",m:20,t:"Riz, poisson et haricots verts",x:"Poisson surgelé à la poêle, riz, haricots verts, citron. Si tu en as au congélateur."},
+  {id:"d6",k:"din",m:20,t:"Pommes de terre, lardons et œufs",x:"Pommes de terre sautées, 2 ou 3 œufs, une petite poignée de lardons, salade. Plutôt une fois par semaine : la charcuterie se limite à 150 g par semaine (Santé publique France)."},
+  {id:"d7",k:"din",m:25,t:"Poulet au curry et riz",x:"Poulet, lait de coco ou crème légère, curry, petits pois, riz. Se réchauffe très bien : parfait à préparer la veille."},
+  {id:"t1",k:"tard",m:5,t:"Reste réchauffé et yaourt",x:"Un vrai plat préparé la veille (riz ou pâtes avec poulet ou thon), puis un yaourt. Rapide, complet, facile à digérer."},
+  {id:"t2",k:"tard",m:5,t:"Bol skyr, avoine et banane",x:"Skyr ou fromage blanc, flocons d’avoine, banane, miel, et 2 tartines au poulet ou au thon si tu as encore faim."},
+  {id:"t3",k:"tard",m:10,t:"Omelette, pain et soupe",x:"3 œufs, du pain, une soupe ou des crudités, un fruit. Léger en gras pour mieux dormir."},
+  {id:"c1",k:"coll",m:2,t:"Banane et yaourt à boire",x:"Facile à garder au travail. Ajoute 2 tranches de pain d’épices si le déjeuner est loin."},
+  {id:"c2",k:"coll",m:3,t:"Pain et confiture, ou miel",x:"2 à 4 tranches de pain, une compote. Des glucides qui se digèrent vite."},
+  {id:"c3",k:"coll",m:2,t:"Barre de céréales et fruit",x:"Une barre pauvre en gras, une banane ou une pomme, un grand verre d’eau."},
+  {id:"c4",k:"coll",m:5,t:"Petit sandwich au poulet",x:"Pain, poulet, un peu de fromage frais. À prendre 2 h avant, surtout le jeudi quand la séance finit tard."},
+  {id:"p1",k:"pdg",m:10,t:"Porridge, banane et œufs",x:"Flocons d’avoine, lait, banane, miel. 2 œufs à côté. Mange à ta faim."},
+  {id:"p2",k:"pdg",m:5,t:"Tartines, skyr et fruit",x:"3 ou 4 tranches de pain complet, beurre de cacahuète ou confiture, un bol de skyr, un fruit."},
+  {id:"p3",k:"pdg",m:10,t:"Petit-déjeuner salé",x:"Pain, œufs brouillés, poulet ou fromage, un fruit et un jus. Pratique après une grosse séance."}];
+function idees(k,C){return IDEES.filter(function(x){return x.k===k&&(C.hide||[]).indexOf(x.id)<0})}
+function idee(k,dk,C){var a=idees(k,C);if(!a.length)a=IDEES.filter(function(x){return x.k===k});return a[Math.floor(Date.parse(dk+"T12:00:00Z")/864e5)%a.length]}
+
+function make(D){
+  /* D = {JR: jours du journal, EV: agenda (titre, début, fin, journée entière), TOURS: tournois du plan} */
+  var JR=D.JR||{},EV=D.EV||[],TOURS=D.TOURS||[];
+  var C=JSON.parse(JSON.stringify(DEF)),raw=null;
+  Object.keys(JR).sort().forEach(function(k){if(JR[k]&&JR[k].repasCfg)raw=JR[k].repasCfg});
+  if(raw)Object.keys(raw).forEach(function(k){if(raw[k]&&typeof raw[k]==="object"&&!Array.isArray(raw[k]))C[k]=Object.assign({},C[k],raw[k]);else C[k]=raw[k]});
+  function R(dk){return (JR[dk]||{}).repas||{}}
+  var lastEv="";EV.forEach(function(e){var k=dkey(Date.parse(e.start));if(k>lastEv)lastEv=k});
+  function paused(dk){return Object.keys(JR).some(function(k){var p=JR[k]&&JR[k].pause;return p&&p.to&&k<=dk&&dk<=p.to})}
+  /* compétition : tournois du plan et événements « journée entière » de l'agenda ; le type choisi à la main l'emporte */
+  function comp(dk){
+    var r=R(dk);if(r.t)return r.t==="match"?{name:"Tournoi"}:null;
+    for(var i=0;i<TOURS.length;i++)if(TOURS[i].start<=dk&&dk<=(TOURS[i].end||TOURS[i].start))return {name:TOURS[i].name||"Tournoi"};
+    for(var j=0;j<EV.length;j++){var e=EV[j];if(!e.allDay||!/tournoi|championnat|interclub|\bR[123]\b|\bN[123]\b|plateau|troph/i.test(e.title||""))continue;
+      if(dkey(Date.parse(e.start))<=dk&&dk<=dkey(Date.parse(e.end)-1000))return {name:String(e.title).trim()}}
+    return null}
+  function type(dk){
+    var r=R(dk);if(r.t&&r.t!=="match")return r.t;
+    if(comp(dk)||paused(dk)||ferie(dk))return "lib";
+    var d=dow(dk);if(d>=1&&d<=5&&(C.eseo||[]).indexOf(monday(dk))>=0)return "eseo";
+    return C.sem[String(d)]||"lib"}
+  var SP=/badminton|\bbad\b|entra[iî]nement|renfo|sparring|v[eé]lo|course|corrida|muscu|natation|squash|tennis|\bfoot/i,NOT=/eseo|livret|entretien|coach/i;
+  /* séance qui compte pour les repas : la dernière de la journée */
+  function ses(dk){
+    var E=JR[dk]||{},r=R(dk),b=null;
+    if(E.skip||E.busy||paused(dk)||comp(dk))return null;
+    if(okT(r.s))b={s:at(dk,r.s),e:okT(r.fin)?at(dk,r.fin):at(dk,r.s)+90*M,t:"Séance ajoutée",add:true};
+    else{
+      EV.forEach(function(e){if(e.allDay||!SP.test(e.title||"")||NOT.test(e.title||""))return;var s=Date.parse(e.start);if(dkey(s)!==dk)return;
+        var x={s:s,e:Date.parse(e.end),t:/bad/i.test(e.title)?"Badminton":"Séance"},m=/jusqu.{0,4}\s(\d{1,2})\s?h/i.exec(e.title||"");if(m)x.tard=String(m[1]).padStart(2,"0")+":00";
+        if(!b||x.e>b.e)b=x});
+      if(!b&&dk>lastEv){var tp=(C.bad||{})[String(dow(dk))];if(tp&&okT(tp[0])&&okT(tp[1]))b={s:at(dk,tp[0]),e:at(dk,tp[1]),t:"Badminton",hab:true}}
+      if(b){var hf=(C.fin||{})[String(dow(dk))];if(okT(hf)&&b.t==="Badminton"&&at(dk,hf)>b.s)b.e=at(dk,hf);
+        if(okT(r.fin)&&at(dk,r.fin)>b.s)b.e=at(dk,r.fin)}}
+    return b}
+  function lowEnergy(dk){var n=0;for(var i=0;i<4;i++)if(+R(add(dk,-i)).en===1)n++;return n>=2}
+  var WHY={malade:"Malade : mange quand tu as faim, sans objectif.",pause:"Vacances : aucun objectif.",match:"Jour de tournoi : mange pour récupérer, sans objectif ce soir.",
+    veille:"Veille de tournoi : dîner et petit-déjeuner complets, aucun objectif.",libre:"Soirée libre : aucun objectif, profite.",energie:"Énergie basse : aucun objectif jusqu’à ce que ça remonte. Mange un peu plus à chaque repas."};
+  function offOf(dk){
+    var E=JR[dk]||{},E2=JR[add(dk,1)]||{};
+    if((E.tags||[]).indexOf("malade")>=0||(E2.tags||[]).indexOf("malade")>=0)return "malade";
+    if(paused(dk))return "pause";if(comp(dk))return "match";if(comp(add(dk,1)))return "veille";
+    if(R(dk).off)return "libre";if(lowEnergy(add(dk,R(add(dk,1)).en?1:0)))return "energie";return null}
+  /* une soirée : dîner du jour dk, puis petit-déjeuner du lendemain */
+  function night(dk){
+    var r=R(dk),n1=add(dk,1),r1=R(n1),s=ses(dk),cui=+r.cui||C.cui,o={dk:dk,type:type(dk),comp:comp(dk),ses:s,cui:cui};
+    o.dej=at(dk,C.dej);o.coll=s?s.s-C.coll*M:null;
+    var base=at(dk,C.din);if(okT(r.din))base=at(dk,r.din);
+    o.din=s?Math.max(base,s.e+cui*M):base;o.dinEnd=o.din+C.dur*M;o.tard=o.din>=at(dk,"22:15");
+    o.dEnd=r.dEnd?Date.parse(r.dEnd):null;o.off=offOf(dk);o.why=o.off?WHY[o.off]:"";
+    var nt=type(n1),W=C.pd[nt]||DEF.pd[nt],low=at(n1,W[0]),lim=at(n1,W[1]),wk=(JR[n1]||{}).wake;
+    if(okT(wk)){low=at(n1,wk)+20*M;if(lim<low)lim=low}
+    if(o.off==="veille"){var fm=(JR[n1]||{}).match;low=lim=at(n1,okT(fm)?fm:"09:00")-180*M}
+    var from=o.dEnd||o.dinEnd,goal=(s?C.cibB:C.cib)*H;
+    o.goal=goal;o.pdType=nt;o.pdLow=low;o.pdLim=lim;o.pdAt=o.off?low:Math.min(lim,Math.max(low,from+goal));o.gap=o.pdAt-from;
+    o.pd=r1.pd?Date.parse(r1.pd):null;return o}
+  /* notifications à programmer entre now et now + h heures */
+  function events(now,h){
+    var out=[],end=now+(h||40)*H,d0=add(dkey(now),-1),nf=C.notif||{};
+    function push(id,t,o){if(t>now+20000&&t<=end)out.push(Object.assign({id:id,at:t},o))}
+    for(var i=0;i<4;i++){var dk=add(d0,i),n=night(dk),r=R(dk),tag=dk.replace(/-/g,"");if(paused(dk))continue;
+      if(n.ses&&nf.coll&&!r.co){var ic=idee("coll",dk,C);push("rp-"+tag+"-coll",n.coll,{title:"Collation : "+(n.ses.t==="Badminton"?"bad":"séance")+" à "+hm(n.ses.s),msg:ic.t+". Bois aussi un grand verre d’eau.",tags:["banana"],prio:4})}
+      if(n.ses&&nf.din&&!n.dEnd){var id=idee(n.tard?"tard":"din",dk,C);push("rp-"+tag+"-din",n.ses.e+5*M,{title:"Dîner vers "+hm(n.din),msg:id.t+" ("+id.m+" min). Un vrai repas, même tard : c’est lui qui te fait récupérer.",tags:["fork_and_knife"],prio:4})}
+      if(!n.off&&nf.fin&&!n.dEnd&&n.dinEnd+5*M<=at(dk,"23:30"))push("rp-"+tag+"-fin",n.dinEnd+5*M,{title:"Dîner fini ?",msg:"Note-le dans Récup’ (Repas) : l’heure de ton petit-déjeuner s’ajuste.",tags:["memo"],prio:3});
+      if(!n.off&&nf.pd&&!n.pd){var ip=idee("pdg",add(dk,1),C);push("rp-"+tag+"-pd",n.pdAt,{title:"Petit-déjeuner possible",msg:ip.t+"."+(n.pdType==="lib"?" À ton réveil, à ta faim.":" À la maison jusqu’à "+hm(n.pdLim)+"."),tags:["sunrise"],prio:3})}}
+    return out.sort(function(a,b){return a.at-b.at})}
+  return {C:C,R:R,night:night,ses:ses,type:type,comp:comp,paused:paused,events:events,lowEnergy:lowEnergy,WHY:WHY}}
+return {make:make,DEF:DEF,IDEES:IDEES,idees:idees,idee:idee,dkey:dkey,at:at,add:add,dow:dow,hm:hm,dur:dur,monday:monday,okT:okT,ferie:ferie};
+})();
+if(typeof window!=="undefined")window.REPAS=REPAS;
+</script>
+<script id="repasjs">
+/* Onglet Repas : affichage et actions. Les calculs viennent de REPAS (bloc repascore). Tout est enregistré dans le journal (journal.json),
+   donc hors ligne et sur tous les appareils. Quand un changement modifie une notification, la page relance repas.yml, qui la reprogramme. */
+(function(){
+if(typeof REPAS==="undefined")return;
+var P=REPAS,X=null,M=6e4,H=36e5;
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function fd(dk,o){return new Date(dk+"T12:00:00Z").toLocaleDateString("fr-FR",Object.assign({timeZone:"Europe/Paris"},o))}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function now(){return X?X.NOW():Date.now()}
+var CHK='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+var TYN={ent:"Entreprise",eseo:"ESEO",lib:"Maison",match:"Tournoi"};
+function btn(a,t,on,cls){return '<button type="button" class="'+(cls||"jchip")+(on?" on":"")+'" data-rp="'+esc(a)+'"'+(on!=null?' aria-pressed="'+!!on+'"':'')+'>'+t+'</button>'}
+function row(k,st,t,sub,chip,body){
+  var open=(window.__ROWOPEN&&window.__ROWOPEN["rp-"+k]!=null)?window.__ROWOPEN["rp-"+k]:!!window.__ROWSOPEN;
+  return '<details class="jr" data-row="rp-'+k+'"'+(open?" open":"")+'><summary><span class="jic '+st+'">'+(st==="ok"?CHK:"")+'</span><span class="jm"><b>'+t+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'+(chip?'<span class="chip rpt">'+chip+'</span>':'')+'<i class="jch" aria-hidden="true"></i></summary><div class="jbody">'+body+'</div></details>'}
+function sec(t,sub,body){   /* carte repliable, même style que les autres onglets */
+  var k="Repas : "+t,open=(window.__ROWOPEN&&window.__ROWOPEN[k]!=null)?window.__ROWOPEN[k]:!!window.__ROWSOPEN;
+  return '<details class="card sec rowcard" data-row="'+esc(k)+'"'+(open?" open":"")+'><summary><div class="sechead"><h2>'+t+'</h2></div>'+(sub?'<div class="rowsub rp0">'+sub+'</div>':'')+'</summary><div class="rowbody">'+body+'</div></details>'}
+function ideaH(k,dk,C){var a=P.idees(k,C),f=P.idee(k,dk,C);a=[f].concat(a.filter(function(x){return x!==f})).slice(0,3);
+  return a.map(function(x,i){return '<p class="rpi"><b>'+esc(x.t)+'</b> <span class="muted">· '+x.m+' min</span><br>'+esc(x.x)+'</p>'}).join("")}
+
+/* moment de la journée : quelle est la prochaine étape ? */
+function state(Q){
+  var t=now(),eve=P.dkey(t-5*H),prev=P.add(eve,-1),N=Q.night(eve),Y=Q.night(prev),r=Q.R(eve),S={t:t,eve:eve,prev:prev,N:N,Y:Y,r:r};
+  S.pdDone=!!Y.pd;S.pdPast=!Y.pd&&t>Math.max(Y.pdLim+H,Math.min(N.dej-H,Y.pdLim+3*H));
+  S.mode=N.dEnd?"nuit":(Y.dEnd&&!Y.pd&&!S.pdPast)?"matin":"jour";
+  return S}
+function steps(Q,S){
+  var N=S.N,Y=S.Y,t=S.t,L=[],lib=Y.pdType==="lib";
+  L.push({k:"pd",t:Y.pd||Y.pdAt,done:!!Y.pd,past:S.pdPast,n:"Petit-déjeuner"});
+  L.push({k:"dej",t:N.dej,past:t>N.dej+75*M,n:"Déjeuner"});
+  if(N.ses){L.push({k:"coll",t:N.coll,done:!!S.r.co,past:t>N.ses.s,n:"Collation"});L.push({k:"ses",t:N.ses.s,past:t>N.ses.e,n:N.ses.t})}
+  L.push({k:"din",t:N.dEnd?N.dEnd:N.din,done:!!N.dEnd,past:false,n:"Dîner"});
+  L.sort(function(a,b){return a.t-b.t});
+  var nx=null;L.forEach(function(x){if(!nx&&!x.done&&!x.past)nx=x});S.nx=nx;return L}
+
+function hero(Q,S){
+  var N=S.N,Y=S.Y,lab,msg,sub="",act="";
+  if(S.mode==="nuit"||S.mode==="matin"){
+    var A=S.mode==="nuit"?N:Y,el=S.t-A.dEnd,left=A.pdAt-S.t;
+    lab=S.mode==="nuit"?"NUIT EN COURS":"CE MATIN";
+    msg=left>0&&!A.off?"Petit-déjeuner dans "+P.dur(left):"Petit-déjeuner : c’est quand tu veux";
+    sub=(A.off?esc(A.why):"Dernier repas il y a "+P.dur(el)+". "+(left>0?"Prévu vers "+P.hm(A.pdAt)+".":"")+(A.pdType==="lib"?"":" À la maison jusqu’à "+P.hm(A.pdLim)+"."))+(left>0?" Vraiment faim avant ? Mange, ça ne gâche rien.":"");
+    act=(el>6*H?btn("pd","Je prends mon petit-déjeuner",null,"rpgo"):"")+btn("encore","J’ai remangé depuis",null,"rpgh");
+    var pc=Math.max(3,Math.min(100,100*el/Math.max(1,A.pdAt-A.dEnd)));
+    sub+='<span class="rpbar" role="img" aria-label="Avancée de la nuit"><i style="width:'+pc.toFixed(0)+'%"></i></span><span class="rpends"><span>'+P.hm(A.dEnd)+'</span><span>'+P.hm(A.pdAt)+'</span></span>';
+  }else{
+    var x=S.nx,late=x&&x.t<S.t;lab="PROCHAINE ÉTAPE";
+    msg=x.n+(late?" : c’est le moment":" à "+P.hm(x.t));
+    if(x.k==="pd"){sub=Y.off?esc(Y.why):Y.pdType==="lib"?"À ton réveil, à ta faim.":"À la maison jusqu’à "+P.hm(Y.pdLim)+" : c’est ton gros petit-déjeuner.";act=btn("pd","Je prends mon petit-déjeuner",null,"rpgo")}
+    else if(x.k==="dej")sub=N.ses?"Repas complet avec des féculents : c’est lui qui prépare la séance de "+P.hm(N.ses.s)+".":"Repas complet : protéines, légumes et féculents selon ta faim.";
+    else if(x.k==="coll"){sub=esc(P.idee("coll",S.eve,Q.C).t)+". Séance à "+P.hm(N.ses.s)+".";act=btn("co","Collation prise",null,"rpgo")}
+    else if(x.k==="ses")sub="Fin vers "+P.hm(N.ses.e)+", dîner vers "+P.hm(N.din)+".";
+    else{sub=(N.ses?"Séance finie vers "+P.hm(N.ses.e)+", puis "+N.cui+" min pour rentrer et cuisiner. ":"")+(N.off?esc(N.why):"Ensuite, petit-déjeuner "+(N.pdType==="lib"?"à ton réveil":"vers "+P.hm(N.pdAt))+".");act=btn("fin","J’ai fini de dîner",null,"rpgo")}
+  }
+  return '<section class="rph" id="rphero"><div class="nowlab">'+lab+'</div><div class="rpm">'+msg+'</div><div class="rps">'+sub+'</div>'+(act?'<div class="rpa">'+act+'</div>':'')+'</section>'}
+
+function dayList(Q,S){
+  var L=steps(Q,S),N=S.N,Y=S.Y,C=Q.C;
+  return '<div class="jlist" id="rplist">'+L.map(function(x){
+    var st=x.done?"ok":x===S.nx?"now":"todo",sub="",b="";
+    if(x.k==="pd"){sub=x.done?"Pris"+(Y.dEnd?" après "+P.dur(Y.pd-Y.dEnd):""):x.past?"Pas noté":Y.pdType==="lib"?"À ton réveil":"À la maison jusqu’à "+P.hm(Y.pdLim);
+      b=(x.done?'<label class="tfield rpf"><span>Heure</span><input type="time" id="rp-pd" data-rpt="pd|'+S.eve+'" value="'+P.hm(Y.pd)+'"></label>'+btn("pdx","Annuler",null,"linkbtn"):btn("pd","Je prends mon petit-déjeuner",null,"rpgo2"))+ideaH("pdg",S.eve,C)+(Y.pdType==="lib"?"":'<p class="rpi muted small">Pas eu le temps chez toi ? Emporte une banane, un skyr et du pain, puis prends un déjeuner plus copieux.</p>')}
+    else if(x.k==="dej"){sub=N.ses?"Avec des féculents":"Complet, à ta faim";b='<p class="rpi">Une part de protéines (poulet, thon, œufs), des légumes, et des féculents '+(N.ses?"en bonne quantité : pâtes, riz, pommes de terre ou pain.":"selon ta faim.")+'</p>'}
+    else if(x.k==="coll"){sub=x.done?"Prise":esc(P.idee("coll",S.eve,C).t);b=btn("co",x.done?"Annuler":"Collation prise",null,x.done?"linkbtn":"rpgo2")+ideaH("coll",S.eve,C)}
+    else if(x.k==="ses"){sub="Fin vers "+P.hm(N.ses.e)+(N.ses.hab?" (créneau habituel)":"");b='<p class="rpi">Bois pendant la séance. Si elle dépasse 1 h 15, une boisson sucrée ou une banane aide à tenir jusqu’au bout.</p><p class="rpi muted small">L’heure a changé ? Utilise « Adapter ma journée » juste en dessous.</p>'}
+    else{sub=x.done?"Fini"+(N.off?"":" · petit-déjeuner "+(N.pdType==="lib"?"à ton réveil":"vers "+P.hm(N.pdAt))):N.ses?N.cui+" min après la séance":N.off?"Sans objectif ce soir":"À ta faim";
+      b=(x.done?'<label class="tfield rpf"><span>Fini à</span><input type="time" id="rp-fin" data-rpt="fin|'+S.eve+'" value="'+P.hm(N.dEnd)+'"></label>'+btn("finx","Annuler",null,"linkbtn"):btn("fin","J’ai fini de dîner",null,"rpgo2"))+ideaH(N.tard?"tard":"din",S.eve,C)}
+    return row(x.k,st,x.n,sub,P.hm(x.t),b)}).join("")+'</div>'}
+
+function adapt(Q,S){
+  var dk=S.eve,N=S.N,r=S.r,E=X.JR[dk]||{},T=N.comp?"match":N.type,h='<section class="card sec" id="rpadapt"><div class="sechead"><h2>Adapter ma journée</h2></div>';
+  h+='<div class="jh" style="margin-top:4px">Où es-tu aujourd’hui ?</div><div class="seg rps4">'+["ent","eseo","lib","match"].map(function(k){return btn("t|"+dk+"|"+k,TYN[k],T===k,"")}).join("")+'</div>';
+  if(!N.comp){
+    h+='<div class="jh">Séance</div>';
+    if(N.ses){h+='<p class="rpi" style="margin:0 0 8px"><b>'+esc(N.ses.t)+' de '+P.hm(N.ses.s)+' à '+P.hm(N.ses.e)+'</b></p><div class="jchips">'+btn("fin+|15","+ 15 min")+btn("fin+|30","+ 30 min")+(N.ses.tard?btn("finh|"+N.ses.tard,"Jusqu’à "+esc(N.ses.tard.replace(":00"," h"))):"")+(r.fin&&!N.ses.add?btn("finh|","Heure prévue"):"")+btn(N.ses.add?"sesx":"skip",N.ses.add?"Retirer":"Annulée")+'</div>'}
+    else h+=(E.skip||E.busy?'<p class="rpi" style="margin:0 0 8px">Séance annulée aujourd’hui.</p><div class="jchips">'+btn("skip","Rétablir la séance")+'</div>':'<div class="rpadd"><input type="time" id="rp-s" value="19:00" aria-label="Début de la séance"><span>à</span><input type="time" id="rp-e" value="20:30" aria-label="Fin de la séance">'+btn("ses","Ajouter")+'</div>');
+    if(N.ses)h+='<div class="jh">Ton dîner après la séance</div><div class="seg">'+[[30,"Déjà prêt<small>30 min</small>"],[45,"Je cuisine<small>45 min</small>"],[60,"Plus long<small>1 h</small>"]].map(function(c){return btn("cui|"+c[0],c[1],N.cui===c[0],"")}).join("")+'</div>';
+    h+='<div class="jh">Ce soir</div><div class="jchips">'+btn("off","Resto, soirée, pas envie : aucun objectif",!!r.off)+'</div>'}
+  return h+'</section>'}
+
+function energy(Q,S){
+  if(!S.Y.pd)return "";var e=+S.r.en;
+  return '<section class="card sec" id="rpen"><div class="sechead"><h2>Ton énergie ce matin ?</h2></div><div class="seg">'+[[1,"À plat"],[2,"Moyenne"],[3,"Bonne"]].map(function(x){return btn("en|"+x[0],x[1],e===x[0],"")}).join("")+'</div>'+
+    (Q.lowEnergy(S.eve)?'<p class="rpi" style="color:var(--orange-t)"><b>Deux matins à plat récemment :</b> l’objectif est suspendu. Mange un peu plus à chaque repas, surtout des féculents. Si ça dure plus de deux semaines, parles-en à ton médecin.</p>':'')+'</section>'}
+
+function week(Q,S){
+  var m0=P.monday(S.eve),m1=P.add(m0,7),C=Q.C,h='<div class="jchips" style="margin-bottom:6px">';
+  [m0,m1].forEach(function(m){h+=btn("eseo|"+m,"Semaine du "+fd(m,{day:"numeric",month:"short"})+" à l’ESEO",(C.eseo||[]).indexOf(m)>=0)});h+='</div>';
+  for(var i=1;i<=7;i++){var dk=P.add(S.eve,i),N=Q.night(dk),T=N.comp?"match":N.type;
+    h+='<div class="rpd"><div><b>'+cap(fd(dk,{weekday:"long",day:"numeric"}))+'</b><small>'+(N.comp?esc(N.comp.name)+" · aucun objectif":(N.ses?esc(N.ses.t)+" "+P.hm(N.ses.s)+" à "+P.hm(N.ses.e)+" · dîner "+P.hm(N.din):"Repos · dîner "+P.hm(N.din))+(N.off?" · "+({veille:"veille de tournoi",libre:"soirée libre",pause:"vacances",energie:"énergie basse",malade:"malade"}[N.off]||"")+", aucun objectif":" · petit-déjeuner "+(N.pdType==="lib"?"au réveil":P.hm(N.pdAt)+" ("+P.dur(N.gap)+")")))+'</small></div>'+
+      '<select id="rpt-'+dk+'" data-rpsel="'+dk+'" aria-label="Type de journée, '+fd(dk,{weekday:"long",day:"numeric"})+'">'+["ent","eseo","lib","match"].map(function(k){return '<option value="'+k+'"'+(T===k?" selected":"")+'>'+TYN[k]+'</option>'}).join("")+'</select></div>'}
+  return sec("Tes 7 prochains jours","Change un jour, les heures suivent",h)}
+
+function nights(Q,S){
+  var L=[];for(var i=1;i<=21&&L.length<10;i++){var n=Q.night(P.add(S.eve,-i));if(n.dEnd&&n.pd&&n.pd>n.dEnd&&n.pd-n.dEnd<20*H)L.push(n)}
+  var b=L.length?L.map(function(n){var g=n.pd-n.dEnd,e=+Q.R(P.add(n.dk,1)).en;
+    return '<div class="rpn"><span>'+fd(n.dk,{weekday:"short",day:"numeric"})+'</span><i><u style="width:'+Math.min(100,g/(14*H)*100).toFixed(0)+'%"></u></i><b>'+P.dur(g)+'</b><small>'+(e?["","à plat","moyenne","bonne"][e]:"")+'</small></div>'}).join("")+'<p class="rpi muted small">À droite : ton énergie au réveil. Une nuit plus longue n’est pas une meilleure nuit : 10 à 12 h suffisent.</p>':'<p class="rpi muted">Ta première nuit apparaîtra quand tu auras noté un dîner puis un petit-déjeuner.</p>';
+  return sec("Tes dernières nuits",L.length?"Dernière : "+P.dur(L[0].pd-L[0].dEnd):"Rien de noté pour l’instant",b)}
+
+function ideas(Q){
+  var C=Q.C,G=[["din","Dîners après le bad"],["tard","Quand il est tard"],["coll","Collations"],["pdg","Petits-déjeuners"]];
+  return sec("Idées de repas","Poulet, thon, poisson, œufs : de 5 à 25 minutes",G.map(function(g){return '<h3>'+g[1]+'</h3>'+P.idees(g[0],C).map(function(x){return '<div class="rpx"><p><b>'+esc(x.t)+'</b> <span class="muted">· '+x.m+' min</span><br>'+esc(x.x)+'</p>'+btn("hide|"+x.id,"Pas pour moi",null,"linkbtn")+'</div>'}).join("")}).join("")+((C.hide||[]).length?btn("unhide","Réafficher les "+C.hide.length+" idées masquées",null,"linkbtn"):""))}
+
+var SRC=[["Perte de gras localisée : 13 études","https://doi.org/10.5114/HM.2022.110373"],["Horaires de repas et sportifs réguliers : méta-analyse 2024","https://pubmed.ncbi.nlm.nih.gov/39224198/"],["Sauter le petit-déjeuner et effort du soir","https://pubmed.ncbi.nlm.nih.gov/32674691/"],["Manquer d’énergie quand on fait du sport : consensus du CIO 2023","https://pubmed.ncbi.nlm.nih.gov/37752011/"],["Moment des repas et récupération : position de l’ISSN","https://pmc.ncbi.nlm.nih.gov/articles/PMC5596471"]];
+function why(){
+  return sec("Perdre du gras sans manquer d’énergie","Ce qui marche, ce qui ne marche pas",
+    '<p class="rpi"><b>On ne choisit pas l’endroit.</b> Le bas du ventre part quand la masse grasse totale baisse, pas grâce aux abdos ni à une heure de repas.</p>'+
+    '<p class="rpi"><b>La nuit sans manger n’est pas magique.</b> Elle aide surtout si elle remplace le grignotage du soir. À calories égales, l’heure ne change pas grand-chose.</p>'+
+    '<p class="rpi"><b>Tu ne sautes aucun repas.</b> Sans petit-déjeuner, des sportifs entraînés ont été environ 3 % moins puissants le soir, même en compensant le midi. Et toi, tu joues le soir.</p>'+
+    '<h3>Tes leviers, sans manger moins aux repas</h3><p class="rpi">1. Des protéines à chaque repas : poulet, thon, œufs, skyr.<br>2. Des féculents surtout autour du bad, des légumes en plus les jours de repos.<br>3. Le soir, si tu grignotes devant un écran : un fruit ou un yaourt à la place.<br>4. Peu de boissons sucrées et d’alcool.<br>5. Tes séances de renfo, pour garder le muscle, et ton sommeil.</p>'+
+    '<p class="rpi">C’est lent, et c’est normal : juge sur 2 ou 3 mois, jamais la semaine d’un tournoi.</p>'+
+    '<div class="doseb adapt"><b>Signaux d’alerte</b><span>Fatigue qui dure, sommeil qui se dégrade, blessures à répétition, baisse de libido, idées fixes sur la nourriture : arrête l’objectif, mange plus et parles-en à un médecin.</span></div>'+
+    '<h3>Sources</h3>'+SRC.map(function(s){return '<p class="rpi small"><a href="'+s[1]+'" target="_blank" rel="noopener">'+esc(s[0])+'</a></p>'}).join(""))}
+
+function notifs(Q,S){
+  var C=Q.C,ev=Q.events(S.t,36),st=window.__RPN||"",h="";
+  h+=[["coll","Collation avant la séance"],["din","Dîner après la séance"],["fin","Fin du dîner à noter"],["pd","Petit-déjeuner possible"]].map(function(x){return '<label class="rpk"><span>'+x[1]+'</span><input type="checkbox" id="rpn-'+x[0]+'" data-rpn="'+x[0]+'"'+(C.notif[x[0]]?" checked":"")+'></label>'}).join("");
+  h+='<h3>Les prochaines</h3>'+(ev.length?ev.slice(0,6).map(function(e){return '<div class="rpv"><b>'+cap(fd(P.dkey(e.at),{weekday:"short"}))+' '+P.hm(e.at)+'</b><span>'+esc(e.title)+'</span></div>'}).join(""):'<p class="rpi muted">Aucune dans les 36 prochaines heures.</p>');
+  h+='<p class="rpi small" id="rpnst"'+(st?"":" hidden")+'>'+esc(st)+'</p><button type="button" class="btn" data-rp="test">Recevoir une notification d’essai</button><p class="rpi muted small">Elles arrivent par ntfy, comme celles de Récup’, à l’heure exacte et même si l’appli est fermée. Elles se reprogramment quand tu changes ta journée (environ une minute, avec du réseau).</p>';
+  return sec("Notifications",ev.length?"Prochaine : "+cap(fd(P.dkey(ev[0].at),{weekday:"short"}))+" "+P.hm(ev[0].at)+" · "+esc(ev[0].title):"Aucune à venir",h)}
+
+function settings(Q){
+  var C=Q.C,f=function(k,l,v){return '<label class="tfield rpf"><span>'+l+'</span><input type="time" id="rpc-'+k.replace(/\W/g,"-")+'" data-rpc="'+k+'" value="'+esc(v)+'"></label>'},
+    s=function(k,l,v,o){return '<label class="tfield rpf"><span>'+l+'</span><select id="rpc-'+k+'" data-rpc="'+k+'">'+o.map(function(x){return '<option value="'+x[0]+'"'+(+v===x[0]?" selected":"")+'>'+x[1]+'</option>'}).join("")+'</select></label>'};
+  return sec("Réglages des repas","Heures habituelles, objectifs de nuit",
+    '<h3>Petit-déjeuner à la maison</h3>'+f("pd.ent.0","Entreprise : dès",C.pd.ent[0])+f("pd.ent.1","Entreprise : au plus tard",C.pd.ent[1])+f("pd.eseo.0","ESEO : dès",C.pd.eseo[0])+f("pd.eseo.1","ESEO : au plus tard",C.pd.eseo[1])+f("pd.lib.0","À la maison : dès",C.pd.lib[0])+f("pd.lib.1","À la maison : au plus tard",C.pd.lib[1])+
+    '<h3>Autres repas</h3>'+f("dej","Déjeuner",C.dej)+f("din","Dîner sans séance",C.din)+s("cui","Dîner après la séance",C.cui,[[30,"30 min après"],[45,"45 min après"],[60,"1 h après"]])+s("coll","Collation",C.coll,[[60,"1 h avant"],[90,"1 h 30 avant"],[120,"2 h avant"]])+
+    '<h3>Nuit visée entre dîner et petit-déjeuner</h3>'+s("cib","Soir de repos",C.cib,[[10,"10 h"],[11,"11 h"],[12,"12 h"],[13,"13 h"]])+s("cibB","Soir de séance",C.cibB,[[9,"9 h"],[10,"10 h"],[11,"11 h"]])+
+    '<p class="rpi muted small">Si l’heure limite du petit-déjeuner arrive avant, c’est elle qui gagne : tu ne sautes jamais ce repas.</p>'+
+    '<h3>Fin réelle des séances</h3>'+f("fin.2","Mardi",(C.fin||{})["2"]||"")+f("fin.3","Mercredi",(C.fin||{})["3"]||"")+f("fin.4","Jeudi",(C.fin||{})["4"]||"")+'<p class="rpi muted small">Vide : l’heure de ton agenda. Le jeudi est réglé d’après tes séances Garmin.</p>')}
+
+window.__repasPanel=function(ctx){
+  X=ctx;try{
+    var Q=P.make({JR:ctx.JR,EV:ctx.EV,TOURS:ctx.TOURS}),S=state(Q);steps(Q,S);
+    return [hero(Q,S),energy(Q,S),dayList(Q,S),adapt(Q,S),week(Q,S),nights(Q,S),notifs(Q,S),ideas(Q),why(),settings(Q)].filter(Boolean);
+  }catch(e){console.error(e);return ['<div class="warn">L’onglet Repas n’a pas pu s’afficher ('+esc(e.message)+').</div>']}};
+
+/* ---------- enregistrement ---------- */
+function clone(o){return JSON.parse(JSON.stringify(o||{}))}
+function commit(map){
+  var stamp=new Date().toISOString(),loc={};try{loc=JSON.parse(localStorage.getItem("recup-journal")||"{}")||{}}catch(e){}
+  window.__JRX=window.__JRX||{};
+  Object.keys(map).forEach(function(k){var e=map[k];if(e.repas&&!Object.keys(e.repas).length)delete e.repas;e.at=stamp;window.__JRX[k]=e;loc[k]=e});
+  try{localStorage.setItem("recup-journal",JSON.stringify(loc))}catch(e){}
+  window.__JSTAT="saving";if(window.__ghSync)window.__ghSync();if(window.__rerun)window.__rerun();plan()}
+function setR(dk,fn){var e=clone(X.JR[dk]);e.repas=e.repas||{};fn(e.repas,e);var m={};m[dk]=e;commit(m)}
+function setC(fn){var Q=P.make({JR:X.JR,EV:X.EV,TOURS:X.TOURS}),dk=P.dkey(now()),e=clone(X.JR[dk]),c=clone(Q.C);fn(c);e.repasCfg=c;var m={};m[dk]=e;commit(m)}
+function iso(t){return new Date(t).toISOString()}
+
+/* ---------- reprogrammation des notifications ---------- */
+function sig(){var Q=P.make({JR:X.JR,EV:X.EV,TOURS:X.TOURS});return JSON.stringify(Q.events(Date.now(),40).map(function(e){return [e.id,e.at,e.msg]}))}
+function lg(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lp(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+function say(t){window.__RPN=t;var p=document.getElementById("rpnst");if(p){p.textContent=t;p.hidden=!t}}
+var tm=0,busyG=false;
+function plan(){if(!window.__APP)return;lp("recup-repas-todo","1");clearTimeout(tm);tm=setTimeout(go,8000)}
+async function go(n){
+  n=+n||0;clearTimeout(tm);if(lg("recup-repas-todo")!=="1"||!X)return;
+  if(sig()===lg("recup-repas-sig")){lp("recup-repas-todo",null);return}
+  if((window.__syncPending&&window.__syncPending())||window.__JSTAT==="saving"){if(n<8)tm=setTimeout(function(){go(n+1)},4000);return}   // le journal doit être enregistré avant
+  if(busyG)return;busyG=true;var s=sig(),r=await dispatch("plan");busyG=false;
+  if(r==="ok"){lp("recup-repas-sig",s);lp("recup-repas-todo",null);say("Notifications mises à jour à "+P.hm(Date.now())+".")}
+  else say(r==="droit"?"Ton jeton GitHub n’a pas le droit « Actions » : les notifications se mettront à jour toutes seules, mais avec quelques heures de retard.":"Pas de réseau : les notifications se mettront à jour plus tard.")}
+async function dispatch(mode){
+  var c=(window.DATA||{}).gh;if(!c||!c.token)return "jeton";
+  try{var r=await fetch("https://api.github.com/repos/"+c.owner+"/"+c.repo+"/actions/workflows/repas.yml/dispatches",{method:"POST",headers:{Authorization:"Bearer "+c.token,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:JSON.stringify({ref:"main",inputs:{mode:mode}})});
+    return r.status===204||r.status===200?"ok":r.status===401||r.status===403||r.status===404?"droit":"erreur"}catch(e){return "reseau"}}
+window.addEventListener("online",function(){if(lg("recup-repas-todo")==="1")go()});
+setTimeout(function(){if(window.__APP&&lg("recup-repas-todo")==="1")go()},9000);
+
+/* ---------- actions ---------- */
+document.addEventListener("click",function(ev){
+  var b=ev.target.closest?ev.target.closest("[data-rp]"):null;if(!b||!X)return;ev.preventDefault();
+  var a=b.getAttribute("data-rp").split("|"),t=now(),Q=P.make({JR:X.JR,EV:X.EV,TOURS:X.TOURS}),S=state(Q),dk=S.eve,k=a[0];
+  if(k==="fin")setR(dk,function(r){r.dEnd=iso(t)});
+  else if(k==="finx")setR(dk,function(r){delete r.dEnd});
+  else if(k==="encore")setR(S.mode==="nuit"?dk:S.prev,function(r){r.dEnd=iso(t)});
+  else if(k==="pd"){var d=S.mode==="nuit"?P.add(dk,1):dk;setR(d,function(r){r.pd=iso(t)})}
+  else if(k==="pdx")setR(dk,function(r){delete r.pd;delete r.en});
+  else if(k==="co")setR(dk,function(r){if(r.co)delete r.co;else r.co=true});
+  else if(k==="en")setR(dk,function(r){if(+r.en===+a[1])delete r.en;else r.en=+a[1]});
+  else if(k==="off")setR(dk,function(r){if(r.off)delete r.off;else r.off=true});
+  else if(k==="cui")setR(dk,function(r){r.cui=+a[1]});
+  else if(k==="t")setR(a[1],function(r){r.t=a[2]});
+  else if(k==="fin+"&&S.N.ses){var e=S.N.ses.e+(+a[1])*M;if(P.dkey(e)===dk)setR(dk,function(r){r.fin=P.hm(e)})}
+  else if(k==="finh")setR(dk,function(r){if(a[1])r.fin=a[1];else delete r.fin});
+  else if(k==="ses"){var s=document.getElementById("rp-s").value,f=document.getElementById("rp-e").value;if(P.okT(s)&&P.okT(f)&&f>s)setR(dk,function(r){r.s=s;r.fin=f})}
+  else if(k==="sesx")setR(dk,function(r){delete r.s;delete r.fin});
+  else if(k==="skip")setR(dk,function(r,E){if(E.skip||E.busy){delete E.skip;delete E.busy}else E.skip=true});
+  else if(k==="eseo")setC(function(c){c.eseo=(c.eseo||[]).filter(function(m){return m>=P.add(P.dkey(t),-14)});var i=c.eseo.indexOf(a[1]);if(i>=0)c.eseo.splice(i,1);else c.eseo.push(a[1])});
+  else if(k==="hide")setC(function(c){c.hide=(c.hide||[]).concat([a[1]])});
+  else if(k==="unhide")setC(function(c){c.hide=[]});
+  else if(k==="test"){say("Envoi en cours…");dispatch("test").then(function(r){say(r==="ok"?"Envoyée : elle arrive dans une minute environ.":r==="droit"?"Ton jeton GitHub n’a pas le droit « Actions : Read and write ».":r==="jeton"?"Ouvre l’appli installée pour essayer.":"Pas de réseau, réessaie plus tard.")})}
+});
+document.addEventListener("change",function(ev){
+  var e=ev.target;if(!e||!e.getAttribute||!X)return;var v=e.value,q;
+  if((q=e.getAttribute("data-rpsel")))setR(q,function(r){r.t=v});
+  else if((q=e.getAttribute("data-rpn")))setC(function(c){c.notif[q]=e.checked});
+  else if((q=e.getAttribute("data-rpt"))&&P.okT(v)){var a=q.split("|"),dk=a[1];
+    setR(dk,function(r){if(a[0]==="pd")r.pd=iso(Math.min(now(),P.at(dk,v)));else{var t=P.at(v<"05:00"?P.add(dk,1):dk,v);r.dEnd=iso(Math.min(now(),t))}})}
+  else if((q=e.getAttribute("data-rpc"))){var p=q.split(".");
+    if(e.type==="time"&&!P.okT(v)&&!(p[0]==="fin"&&!v))return;
+    setC(function(c){if(p[0]==="pd"){c.pd[p[1]][+p[2]]=v;if(c.pd[p[1]][1]<c.pd[p[1]][0])c.pd[p[1]][p[2]==="0"?1:0]=v}else if(p[0]==="fin"){c.fin=c.fin||{};c.fin[p[1]]=v}else c[p[0]]=e.type==="time"?v:+v})}
+});
+/* l'heure avance : on redessine l'onglet ouvert, sauf pendant une saisie */
+setInterval(function(){var p=document.querySelector('[data-panel="repas"]');if(!p||p.hidden||!X||document.hidden||document.body.classList.contains("lock"))return;var a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;if(window.__rerun)window.__rerun()},60000);
+})();
 </script>
 <script id="boot">
 /* Mode « appli » : quand la page est ouverte hors Scriptable (window.DATA vide), elle charge elle-même les données
@@ -1573,8 +1924,8 @@ var mine7=[];for(var mi=6;mi>=0;mi--)mine7.push(statusAt(NOW-mi*DAY,STC));
 
 /* ----- en-tête (dessiné à l'assemblage, selon l'onglet) ----- */
 var fAge=S.generatedAt?(NOW-new Date(S.generatedAt).getTime())/H:null,fCol=fAge==null?"var(--line)":fAge<=3.5?"var(--green)":fAge<=7?"var(--orange)":"var(--red)";
-var syncChip='<span class="syncchip '+(S.nightLate?"orange":S.nightSynced?"green":"")+'" title="'+(fAge==null?"Heure de collecte inconnue":"Données Garmin collectées il y a "+hTxt(Math.max(0,fAge)))+'"><i class="fdot" style="background:'+fCol+'"></i>'+(S.nightSynced?"Nuit reçue"+(S.generatedAt?" · "+esc(hm(new Date(S.generatedAt).getTime())):""):S.nightLate?"Nuit non synchronisée":"Nuit en attente")+(fAge!=null&&fAge>3.5?" · il y a "+hTxt(fAge):"")+'</span>';
-if(ageH!=null&&ageH>24)out.push('<div class="warn">Les données ont plus de 24 h : vérifie la collecte (jeton Garmin ?).</div>');
+var syncChip=fAge!=null&&fAge>24?'<span class="syncchip red" title="Données Garmin collectées il y a '+hTxt(fAge)+'"><i class="fdot" style="background:var(--red)"></i>Garmin : '+Math.round(fAge/24)+' j</span>':'<span class="syncchip '+(S.nightLate?"orange":S.nightSynced?"green":"")+'" title="'+(fAge==null?"Heure de collecte inconnue":"Données Garmin collectées il y a "+hTxt(Math.max(0,fAge)))+'"><i class="fdot" style="background:'+fCol+'"></i>'+(S.nightSynced?"Nuit reçue"+(S.generatedAt?" · "+esc(hm(new Date(S.generatedAt).getTime())):""):S.nightLate?"Nuit non synchronisée":"Nuit en attente")+(fAge!=null&&fAge>3.5?" · il y a "+hTxt(fAge):"")+'</span>';
+if(ageH!=null&&ageH>24)out.push('<div class="warn" id="stalebanner">Données Garmin du '+fmt(new Date(S.generatedAt).getTime(),{day:"numeric",month:"long"})+' : le feu et les conseils ne sont plus fiables. La connexion à Garmin est à renouveler.</div>');
 
 /* ----- verdict : un seul message, qui explique la couleur ----- */
 var vTitle;
@@ -1668,7 +2019,7 @@ out.push('<section class="card verdict hero tap" role="button" tabindex="0" data
     if(debtH>0)w2+=" Ta dette de sommeil est élevée : une sieste de 20 minutes maximum avant 15 h est utile.";
     add(Math.min(ts-240,Math.max(wakeT+150,600)),"Matinée",w2,"move");
     add(Math.min(750,ts-210),"Déjeuner",(daysToTour!=null&&daysToTour<=2?"Veille de tournoi : charge en glucides (riz, pâtes, pommes de terre) avec une protéine maigre. ":"Repas complet : glucides (riz, pâtes, pommes de terre), protéines et légumes. ")+"C'est le repas qui alimente ta séance de ce soir.","meal");
-    add(ts-150,"Dernier repas avant la séance","Repas digeste, riche en glucides, pauvre en graisses et en fibres ; bois régulièrement. Un café reste possible si tu le tolères.","meal");
+    add(ts-90,"Collation avant la séance","Des glucides faciles à digérer (banane, pain et confiture, compote) et un grand verre d'eau. Idées et heures exactes dans l'onglet Repas.","meal");
     var w4="10 à 15 minutes : cercles de hanches, fentes marchées, squats rapides.";
     if(level!=="green")w4+=" Écoute les 10 premières minutes : si les jambes sont lourdes, passe à "+(ad.mult>70?"70":"60")+" %.";
     add(ts-30,"Échauffement",w4,"move");
@@ -3337,7 +3688,7 @@ var APP=document.getElementById("app");
     all.forEach(function(x){
       if(/id="nowcard"/.test(x))nowc.push(x);
       else if(/card verdict hero/.test(x))hero.push(x);
-      else if(/id="(trendbanner|overbanner|illbanner|collectbanner)"|card sec remind|class="banner/.test(x.slice(0,200)))alerts.push(x);
+      else if(/id="(trendbanner|overbanner|illbanner|collectbanner|stalebanner)"|card sec remind|class="banner/.test(x.slice(0,200)))alerts.push(x);
       else pool.push(x)});
     function take(re){var i=-1;pool.some(function(x,k){if(re.test(x)){i=k;return true}return false});return i>=0?pool.splice(i,1)[0]:null}
     var mday=take(/id="matchday"/),post=take(/data-post=/),rep2=take(/data-reprise=/),jr0=take(/id="journal"/),prog=take(/<h2>Ton programme/),cd=take(/data-cd=/),mc=take(/id="matchcard"/),dette=take(/<h2>Dette de sommeil/),deb=take(/<h2>Débrief de ta séance/),coach=take(/<h2>L'analyse du coach/);
@@ -3375,6 +3726,7 @@ var APP=document.getElementById("app");
   var TABS=[
     {k:"today",lab:"Aujourd'hui",title:"Aujourd'hui",ic:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',items:homeItems(TB.today.concat(inWin?matchH:[]))},
     {k:"week",lab:"Semaine",title:"Semaine",ic:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',items:wkItems},
+    {k:"repas",lab:"Repas",title:"Repas",ic:'<path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M17 21v-7M17 14c-2 0-3-2-3-5.5S15.5 3 17 3v11z"/>',items:window.__repasPanel?window.__repasPanel({JR:JR,EV:EV,TOURS:EVTS,NOW:function(){return DATA.now?NOW:Date.now()}}):[]},
     {k:"forme",lab:"Forme",title:"Forme",ic:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>',items:rowify(groupCards(TB.body.concat(sForme),["Ton corps aujourd'hui","Signaux du corps","Le coach propose","Tes tendances (30 jours)","Calendrier de forme","Mon heure de coucher idéale","Mes déclencheurs"],"Plus de détails : récupération, sommeil, comparaisons, journal"),["Ton corps aujourd'hui","Tes tendances","Calendrier de forme"])},
     {k:"prog",lab:"Progrès",title:"Progrès",ic:'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',items:detH.concat(mentH,rowify(groupCards(debH.concat(sProg),["Débrief du coach","Assiduité du mois","Tes tournois","Quand je performe"],"Plus de détails : progression des charges"),[]))}
   ];
