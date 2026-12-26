@@ -818,7 +818,7 @@ html.dark .tabbar button[aria-selected="true"]::before{background:var(--green)}
 </div>
 <script>
 window.DATA = /*DATA*/null;
-window.__BUILD = "cad59f4-1798300159";   /* remplacé à la publication par le numéro de version (voir publish-app.yml) */
+window.__BUILD = "d331c77-1798302086";   /* remplacé à la publication par le numéro de version (voir publish-app.yml) */
 </script>
 <script id="repascore">
 /* Moteur des repas : UNE seule logique pour l'onglet Repas (page) et les notifications (repas_notify.js lit ce bloc).
@@ -997,8 +997,8 @@ function make(D){
   return {inc:inc,incT:incT,C:C,R:R,CO:CO,JO:JO,D:D,WK:WK,night:night,ses:ses,creneau:creneau,reveil:reveil,levHab:levHab,coucher:coucher,hF:hF,type:type,comp:comp,paused:paused,events:events,lowEnergy:lowEnergy,WHY:WHY}}
 /* les dates lues par le script de l'iPhone (calendar.json) ou, à défaut, celles de jours.json : la plus récente l'emporte */
 function jours(cal,fic){var a=cal&&cal.jours,b=fic&&(fic.eseo||fic.sorties)?fic:null;var r=a&&b?(String(a.updatedAt||"")>=String(b.updatedAt||"")?a:b):a||b||null;
-  /* vac : vacances scolaires (les bads y sont « à confirmer ») ; annules : bads retirés par Claude à la demande de Cyprien. L'iPhone ne les connaît pas : ils viennent toujours de jours.json */
-  return fic&&(fic.vac||fic.annules)?Object.assign({},r||{},{vac:fic.vac||[],annules:fic.annules||[]}):r}
+  /* vac : vacances scolaires (les bads y sont « à confirmer ») ; annules : bads retirés par Claude à la demande de Cyprien. L'iPhone ne les connaît pas : ils viennent toujours de jours.json ; comp : résultats de tournoi dictés à Claude (le journal l'emporte) */
+  return fic&&(fic.vac||fic.annules||fic.comp)?Object.assign({},r||{},{vac:fic.vac||[],annules:fic.annules||[],comp:fic.comp||{}}):r}
 return {jours:jours,make:make,DEF:DEF,IDEES:IDEES,idees:idees,idee:idee,dkey:dkey,fmt:fmt,at:at,add:add,dow:dow,hm:hm,dur:dur,monday:monday,okT:okT,ferie:ferie};
 })();
 /* ===== Le programme : UNE seule source pour l'accueil, la Semaine, les Repas, les tournois et les notifications =====
@@ -1730,8 +1730,11 @@ PLAN=PROG.build({PLAN:PLAN,JR:JR,EV:EV,JOURS:DATA.jours||null,HIST:HIST,today:dk
 function nomCourt(n){return String(n).replace(/^Tournoi (national )?(de (?!l’)|du |des |d’|d')?/i,"").replace(/^de l’/,"l’").replace(/^./,function(x){return x.toUpperCase()})}
 function jourMatch(k){return (PLAN.tournaments||[]).some(function(T){return T.start<=k&&k<=T.end})}
 function compDe(k){return !jourMatch(k)&&jourMatch(REPAS.add(k,-1))?REPAS.add(k,-1):k}   /* le jour où ranger ce qui est noté ce jour-là */
-function compOf(k){if(compDe(k)!==k)return null;var n=REPAS.add(k,1),c=(JR[k]||{}).comp,d=jourMatch(k)&&!jourMatch(n)?(JR[n]||{}).comp:null;return c||d?Object.assign({},d||{},c||{}):null}
-function compJours(){var o={};Object.keys(JR).forEach(function(k){if((JR[k]||{}).comp)o[compDe(k)]=1});return Object.keys(o).sort()}
+var COMPD=((DATA||{}).jours||{}).comp||{};   /* dictés à Claude dans la conversation : complètent le journal, sans jamais le remplacer */
+function compOf(k){
+  if(compDe(k)!==k)return null;var n=REPAS.add(k,1),c=(JR[k]||{}).comp,d=jourMatch(k)&&!jourMatch(n)?(JR[n]||{}).comp:null,q=COMPD[k];if(!c&&!d&&!q)return null;
+  var o=Object.assign({},q||{},d||{},c||{});Object.keys(o).forEach(function(x){if(o[x]==="")delete o[x]});return Object.keys(o).length?o:null}
+function compJours(){var o={};Object.keys(JR).forEach(function(k){if((JR[k]||{}).comp)o[compDe(k)]=1});Object.keys(COMPD).forEach(function(k){o[k]=1});return Object.keys(o).sort()}
 function planOf(dk){return PLAN.days.filter(function(x){return x.date===dk})[0]||null}
 var RQC=null,RQZ;
 function RQ(){if(RQC&&RQZ===ROUGE)return RQC;RQZ=ROUGE;return RQC=REPAS.make({JR:JR,EV:EV,TOURS:PLAN.tournaments,JOURS:DATA.jours||null,HIST:HIST,WAKE:getMyWake(),DAYS:PLAN.days,ROUGE:ROUGE})}
@@ -2535,7 +2538,7 @@ function compSeg(day,q,C){return '<div class="small muted" style="margin:8px 0 4
 window.__jcomp=function(day,key,val){
   day=compDe(String(day||""));if(!/^\d{4}-\d\d-\d\d$/.test(day)||day>todayKey)return;
   var e=JSON.parse(JSON.stringify(JR[day]||{})),n=REPAS.add(day,1),c=Object.assign({},compOf(day)||{});
-  if(c[key]===val)delete c[key];else c[key]=val;
+  if(c[key]===val){if((COMPD[day]||{})[key]!=null)c[key]="";else delete c[key]}else c[key]=val;   /* « » : effacé à la main, même si Claude l'avait noté */
   if(Object.keys(c).length)e.comp=c;else delete e.comp;
   if(jourMatch(day)&&!jourMatch(n)&&(JR[n]||{}).comp){var f=JSON.parse(JSON.stringify(JR[n]));delete f.comp;window.__jsaveq(n,f)}   /* rangé au bon jour : plus de copie au lendemain */
   if(document.body.classList.contains("lock"))window.__reopen="day:"+day;
@@ -3579,12 +3582,14 @@ TB.suivi=[];
   var RESL={gagne:"Vainqueur",finale:"Finale perdue",demi:"Demi-finale perdue",quart:"Quart de finale perdu",poule:"Sorti en poule / 1er tour",victoire:"Victoire",defaite:"Défaite",nul:"Match nul"};
   function chip(txt,bad,warn){return '<span class="chip'+(bad?" red":warn?" orange":"")+'">'+esc(txt)+'</span>'}
   function preStress(k,mt){var a=(HIST[k]||{}).stressQ;if(!a||a.length<96)return null;var m=tmn(mt),sl=Math.floor(m/60)*4+Math.floor((m%60)/15),v=a.slice(Math.max(0,sl-6),sl).filter(function(x){return x>=0});return v.length?Math.round(avg(v)):null}
-  var evs2=EVTS.filter(function(T){return T.end<=todayKey}).sort(function(a,b){return a.start<b.start?1:-1}),blocks="",tdl=[],hiN=0,hiPlat=0,loN=0,loPlat=0,nP=0,vides=0;
+  var evs2=EVTS.filter(function(T){return T.end<=todayKey}).sort(function(a,b){return a.start<b.start?1:-1}),blocks="",tdl=[],hiN=0,hiPlat=0,loN=0,loPlat=0,nP=0,vides=0,info0="";
   evs2.forEach(function(T){
     var n=dDiff(T.end,T.start)+1,rows="";
     for(var i=0;i<n;i++){var k=dAdd(T.start,i),e=JR[k]||{},c=compOf(k);
+      if(c&&c.matchs==="0")continue;
       if(!c||!(c.resultat||c.energie||c.jambes)){if(k<=todayKey){vides++;rows+='<div class="tday"><div class="th"><b>'+esc(nomCourt(T.name))+'</b> · '+esc(fmt(new Date(k+"T12:00:00Z").getTime(),{weekday:"short",day:"numeric",month:"short"}))+'</div><button type="button" class="jchip" data-day="'+k+'" style="margin-top:6px">Noter ce jour</button></div>'}continue}
-      var mt=e.match||"09:00",ps=preStress(k,mt),hv=(HIST[k]||{}).hrv,ch=[];
+      var ps=e.match?preStress(k,e.match):null,hv=(HIST[k]||{}).hrv,ch=[];
+      if(+c.matchs>0)info0=c.matchs+(c.matchs==="5"&&(COMPD[k]||{}).matchs!=="5"?" matchs ou plus":" match"+(+c.matchs>1?"s":""));else info0="";
       if(c.resultat)ch.push(chip(RESL[c.resultat]||c.resultat,c.resultat==="defaite"||c.resultat==="poule",c.resultat==="demi"||c.resultat==="quart"||c.resultat==="nul"));
       if(c.detente)ch.push(chip(+c.detente===1?"Détendu dès le 1er match":"Détendu au match "+c.detente+(+c.detente===4?" ou +":""),+c.detente>=3,+c.detente===2));
       if(c.pression){ch.push(chip("Pression "+c.pression+"/5",+c.pression>=4,+c.pression===3));nP++;if(+c.pression>=4){hiN++;if(c.energie==="plat"||c.souffle==="court")hiPlat++}else{loN++;if(c.energie==="plat"||c.souffle==="court")loPlat++}}
@@ -3593,7 +3598,7 @@ TB.suivi=[];
       if(c.energie)ch.push(chip(EN[c.energie],c.energie==="plat"));
       if(c.souffle)ch.push(chip(SO[c.souffle],c.souffle==="court"));
       if(c.jambes)ch.push(chip(JA[c.jambes],c.jambes==="lourdes"||c.jambes==="crampes"));
-      var info=[];if(ps!=null)info.push("stress Garmin avant le match : "+ps);if(!nn(hv))info.push("VFC du matin : "+Math.round(hv)+" ms");
+      var info=info0?[info0]:[];if(ps!=null)info.push("stress Garmin avant le match : "+ps);if(!nn(hv))info.push("VFC du matin : "+Math.round(hv)+" ms");
       rows+='<div class="tday"><div class="th"><b>'+esc(nomCourt(T.name))+'</b> · '+esc(fmt(new Date(k+"T12:00:00Z").getTime(),{weekday:"short",day:"numeric",month:"short"}))+(e.match?' · 1er match '+esc(e.match):'')+'</div><div class="jchs">'+ch.join("")+'</div>'+(info.length?'<div class="small muted">'+esc(info.join(" · "))+'</div>':'')+(c.bien?'<div class="small"><b>Ce qui a marché :</b> '+esc(c.bien)+'</div>':'')+(c.change?'<div class="small"><b>À changer :</b> '+esc(c.change)+'</div>':'')+'</div>';
     }
     if(rows){var parts=rows.split('<div class="tday">');parts.slice(1).forEach(function(p){tdl.push('<div class="tday">'+p)})}
@@ -3751,7 +3756,7 @@ window.__gearStatus=gearStatus;
   var GOOD={gagne:1,finale:1,demi:1,victoire:1},LESS={quart:1,poule:1,defaite:1},rows=[],withComp=false;
   function preStress(k,mt){var a=(HIST[k]||{}).stressQ;if(!a||a.length<96)return null;var m=tmn(mt),sl=Math.floor(m/60)*4+Math.floor((m%60)/15),v=a.slice(Math.max(0,sl-6),sl).filter(function(x){return x>=0});return v.length?avg(v):null}
   compJours().forEach(function(k){var e=JR[k]||{},c=compOf(k);if(!c)return;withComp=true;if(!c.resultat)return;var g=GOOD[c.resultat]?1:LESS[c.resultat]?0:null;if(g==null)return;
-    var r=HIST[k]||{};rows.push({g:g,hrv:nn(r.hrv)?null:r.hrv,sl:nn(r.sleepSec)?null:r.sleepSec/3600,ps:preStress(k,e.match||"09:00"),pr:+c.pression||null})});
+    var r=HIST[k]||{};rows.push({g:g,hrv:nn(r.hrv)?null:r.hrv,sl:nn(r.sleepSec)?null:r.sleepSec/3600,ps:e.match?preStress(k,e.match):null,pr:+c.pression||null})});
   if(!withComp)return;
   var good=rows.filter(function(x){return x.g}),less=rows.filter(function(x){return !x.g}),out2=[];
   if(rows.length>=4&&good.length>=2&&less.length>=2){
@@ -3763,6 +3768,7 @@ window.__gearStatus=gearStatus;
     cmp("pr","Pression ressentie avant le match",function(v){return v.toFixed(1).replace(".",",")+"/5"},0.7);
   }
   var sum=out2.length?'<ul class="mlistu" style="padding-left:18px">'+out2.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul><p class="small muted" style="margin:10px 0 0">Calculé sur '+rows.length+' jours de tournoi : à prendre comme une tendance, qui se précise avec le temps.</p>':
+    (rows.length>=4&&good.length>=2&&less.length>=2)?'<p class="small" style="margin:0;line-height:1.45"><b>'+good.length+' bons jours, '+less.length+' moins bons</b> : pas encore de différence nette.</p><p class="small muted" style="margin:8px 0 0;line-height:1.45">Pour comparer, il me faut au moins 2 jours mesurés de chaque côté. '+(function(){var v=rows.filter(function(x){return x.hrv==null}).length,t=rows.filter(function(x){return x.ps==null}).length,l=[];if(v)l.push("la VFC manque pour "+v+" jour"+(v>1?"s":"")+" (montre pas portée la nuit)");if(t)l.push("l’heure du premier match manque pour "+t+" jour"+(t>1?"s":""));return l.length?"Ici, "+l.join(", et ")+".":"Encore 2 ou 3 tournois et on y verra plus clair."})()+'</p>':
     '<p class="small" style="margin:0;line-height:1.45">Note le <b>résultat</b> de chaque jour de tournoi (carte « Jour de match »). À partir de 4 jours renseignés, dont au moins 2 bons et 2 moins bons résultats, je cherche ce qui ressemble à tes meilleurs jours : sommeil, VFC, stress avant le match, pression.</p><p class="small muted" style="margin:8px 0 0">Jours avec résultat : '+rows.length+' sur 4 (dont '+good.length+' bon'+(good.length>1?'s':'')+' et '+less.length+' moins bon'+(less.length>1?'s':'')+').</p>';
   sous("Quand je performe",(function(){var n=rows.length;return n<4?n+" résultat"+(n>1?"s":"")+" noté"+(n>1?"s":"")+" sur 4 nécessaires":n+" résultats notés"})());
   TB.suivi.push(card({key:"perf",title:"Quand je performe",icon:"flag",sum:sum}));
