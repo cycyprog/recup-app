@@ -514,7 +514,8 @@ h3{font-family:inherit;font-size:14px;font-weight:700;letter-spacing:0;text-tran
 .cform textarea{flex:1;font:16px/1.35 var(--ui);padding:10px 12px;resize:none;max-height:120px;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);font-size:16px}
 .jsel{width:100%;box-sizing:border-box;font:15px var(--ui);padding:9px 10px;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);font-size:16px}
 .jnote{width:100%;box-sizing:border-box;font:15px var(--ui);padding:9px 10px;resize:vertical;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);font-size:16px}
-input[type=time],input[type=date]{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);font-size:16px}
+input[type=time],input[type=date]{-webkit-appearance:none;appearance:none;box-sizing:border-box;min-width:0;max-width:100%;margin:0;text-align:center;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);font-size:16px}
+::-webkit-date-and-time-value{text-align:center;margin:0}
 .txtin:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--blue-soft)}
 .jsel:focus,.jnote:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--blue-soft)}
 input[type=time]:focus,input[type=date]:focus,select:focus,.cform textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--blue-soft)}
@@ -825,7 +826,7 @@ html.dark .tabbar button[aria-selected="true"]::before{background:var(--green)}
 </div>
 <script>
 window.DATA = /*DATA*/null;
-window.__BUILD = "7602e96-1798306966";   /* remplacé à la publication par le numéro de version (voir publish-app.yml) */
+window.__BUILD = "a745377-1798308991";   /* remplacé à la publication par le numéro de version (voir publish-app.yml) */
 </script>
 <script id="repascore">
 /* Moteur des repas : UNE seule logique pour l'onglet Repas (page) et les notifications (repas_notify.js lit ce bloc).
@@ -1179,6 +1180,47 @@ var FIL=(function(){
   return {energy:energy,arc:arc,ruban:ruban,bouche:bouche,chute:chute,vol:vol,wr:wr,wa:wa,med:med}
 })();
 </script>
+<script id="saisiejs">
+/* Saisie protégée. La roulette d'heure d'iOS envoie un « change » à CHAQUE cran : si la page enregistre et se redessine à ce moment-là, le champ
+   disparaît sous le doigt et l'heure repart. Règles, pour tous les champs d'heure et de date :
+   1. tant que la roulette est ouverte, le « change » est retenu ; un seul part quand elle se ferme (blur), seulement si la valeur a changé ;
+   2. pendant une saisie (heure, date, texte, liste), un redessin venu tout seul (minuteur, réseau) attend la fin ; un redessin demandé par un toucher passe ;
+   3. une heure choisie mais pas encore validée par son bouton survit aux redessins (BROUILLON). */
+(function(){
+var actif=false,retenu=false,calme=0,doigt=false,mt=0;
+var BROUILLON=/^(rp-s|rp-e|jwake|mnow|wk-all|wkd-\d|pz-to)$/;
+function roule(t){return !!(t&&t.tagName==="INPUT"&&/^(time|date)$/.test(t.type))}
+function champ(t){return !!(t&&(/^(TEXTAREA|SELECT)$/.test(t.tagName)||(t.tagName==="INPUT"&&!/^(checkbox|radio|button|submit|range|file)$/.test(t.type))))}
+function vide(t){return t.id==="goal-date"||/^fin/.test(t.getAttribute("data-rpc")||"")||BROUILLON.test(t.id)}   /* champs qui ont le droit d'être vidés */
+function chezLui(t,x){return x===t||(t.labels&&[].some.call(t.labels,function(l){return l.contains(x)}))}
+function envoyer(t){
+  if(!t||!t.__att)return;t.__att=false;clearTimeout(t.__mn);
+  if(!t.value&&!vide(t)){t.value=t.__av||t.defaultValue;return}   /* « Réinitialiser » : on revient à l'heure d'avant */
+  if(t.value===t.__av)return;
+  t.__av=t.value;t.__ok=true;try{t.dispatchEvent(new Event("change",{bubbles:true}))}finally{t.__ok=false}}
+function lacher(){clearTimeout(mt);if(!retenu)return;if(champ(document.activeElement))return;   /* le prochain « focusout » relancera */
+  if(doigt||Date.now()<calme){mt=setTimeout(lacher,120);return}
+  retenu=false;if(window.__rerun)window.__rerun()}
+function agir(){actif=true;setTimeout(function(){actif=false},0)}
+document.addEventListener("focusin",function(e){var t=e.target;if(roule(t)&&!t.__att)t.__av=t.value},true);
+document.addEventListener("change",function(e){var t=e.target;
+  if(!roule(t)){agir();return}
+  if(t.__ok||(!e.isTrusted&&document.activeElement!==t))return;   /* envoyé par un script, hors saisie */
+  e.stopImmediatePropagation();if(t.__av==null)t.__av=t.defaultValue;t.__att=true;clearTimeout(t.__mn);
+  t.__mn=setTimeout(function(){envoyer(t)},document.activeElement===t?6000:700)},true);   /* secours si la fermeture n'est jamais annoncée */
+document.addEventListener("focusout",function(e){var t=e.target;if(roule(t)){calme=Date.now()+300;envoyer(t)}if(retenu){clearTimeout(mt);mt=setTimeout(lacher,60)}},true);
+function dehors(e){var a=document.activeElement;if(roule(a)&&!chezLui(a,e.target))a.blur()}   /* toucher ailleurs ferme la saisie */
+document.addEventListener("pointerdown",function(e){doigt=true;dehors(e)},true);
+["pointerup","pointercancel"].forEach(function(n){document.addEventListener(n,function(){doigt=false},true)});
+document.addEventListener("click",function(e){dehors(e);agir()},true);
+function partir(){var a=document.activeElement;if(roule(a))envoyer(a)}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")partir()});window.addEventListener("pagehide",partir);
+/* appelés par __rerun */
+window.__attendre=function(){if(actif)return false;if(champ(document.activeElement)||Date.now()<calme){retenu=true;clearTimeout(mt);mt=setTimeout(lacher,120);return true}return false};
+window.__brouillons=function(){var L=[].filter.call(document.querySelectorAll("input[type=time],input[type=date]"),function(t){return BROUILLON.test(t.id)&&t.value!==t.defaultValue}).map(function(t){return {id:t.id,v:t.value,d:t.defaultValue,j:t.getAttribute("data-day")}});
+  return function(){L.forEach(function(b){var t=document.getElementById(b.id);if(t&&t.defaultValue===b.d&&t.getAttribute("data-day")===b.j)t.value=b.v})}};
+})();
+</script>
 <script id="repasjs">
 /* Onglet Repas : affichage et actions. Les calculs viennent de REPAS (bloc repascore). Tout est enregistré dans le journal (journal.json),
    donc hors ligne et sur tous les appareils. Quand un changement modifie une notification, la page relance repas.yml, qui la reprogramme. */
@@ -1259,14 +1301,15 @@ function dayList(Q,S){
       return row(x.k,"todo",x.n,s1,P.hm(x.t),b1,rbn)}
     var st=x.done?"ok":x.k==="dej"||x.k==="ses"?"nul":x===S.nx?"now":"todo",sub="",b="";
     if(x.k==="pd"){sub=x.done?"Pris"+(Y.dEnd?" après "+P.dur(Y.pd-Y.dEnd):""):x.past?"Pas noté":Y.pdType==="lib"?"À ton réveil":"Jusqu’à "+P.hm(Y.pdLim);
-      b=(x.done?'<label class="tfield rpf"><span>Heure</span><input type="time" id="rp-pd" data-rpt="pd|'+S.eve+'" value="'+P.hm(Y.pd)+'"></label>'+btn("pdx","Annuler",null,"linkbtn"):btn("pd","Je prends mon petit-déjeuner",null,"rpgo2"))+ideaH("pdg",S.eve,C)+(Y.pdType==="lib"?"":'<p class="rpi muted small">Pas eu le temps chez toi ? Emporte une banane, un skyr et du pain, puis prends un déjeuner plus copieux.</p>')}
+      b=(x.done?'<label class="tfield rpf"><span>Heure</span><input type="time" id="rp-pd" data-rpt="pd|'+S.eve+'" value="'+P.hm(Y.pd)+'"></label>'+trop("pd")+btn("pdx","Annuler",null,"linkbtn"):btn("pd","Je prends mon petit-déjeuner",null,"rpgo2"))+ideaH("pdg",S.eve,C)+(Y.pdType==="lib"?"":'<p class="rpi muted small">Pas eu le temps chez toi ? Emporte une banane, un skyr et du pain, puis prends un déjeuner plus copieux.</p>')}
     else if(x.k==="dej"){sub=N.ses?"Avec des féculents":"Complet, à ta faim";b='<p class="rpi">Une part de protéines (poulet, thon, œufs), des légumes, et des féculents '+(N.ses?"en bonne quantité : pâtes, riz, pommes de terre ou pain.":"selon ta faim.")+'</p>'}
     else if(x.k==="coll"){sub=x.done?"Prise":esc(P.idee("coll",S.eve,C).t);b=btn("co",x.done?"Annuler":"Collation prise",null,x.done?"linkbtn":"rpgo2")+ideaH("coll",S.eve,C)}
     else if(x.k==="ses"){sub=(Q.inc(S.eve)?Q.incT(S.eve).slice(2).replace(/^./,function(x){return x.toUpperCase()}):"Fin vers "+P.hm(N.ses.e))+(N.ses.hab?" (créneau habituel)":"");b='<p class="rpi">Bois pendant la séance. Si elle dépasse 1 h 15, une boisson sucrée ou une banane aide à tenir jusqu’au bout.</p><p class="rpi muted small">L’heure a changé ? Utilise « Adapter ma journée » juste en dessous.</p>'}
     else{sub=x.done?"Fini"+(N.off?"":" · petit-déjeuner "+(N.pdType==="lib"?"à ton réveil":"vers "+P.hm(N.pdAt))):N.ses?N.cui+" min après la séance":N.off?"Sans objectif ce soir":"À ta faim";
-      b=(x.done?'<label class="tfield rpf"><span>Fini à</span><input type="time" id="rp-fin" data-rpt="fin|'+S.eve+'" value="'+P.hm(N.dEnd)+'"></label>'+btn("finx","Annuler",null,"linkbtn"):btn("fin","J’ai fini de dîner",null,"rpgo2"))+ideaH(N.tard?"tard":"din",S.eve,C)}
+      b=(x.done?'<label class="tfield rpf"><span>Fini à</span><input type="time" id="rp-fin" data-rpt="fin|'+S.eve+'" value="'+P.hm(N.dEnd)+'"></label>'+trop("fin")+btn("finx","Annuler",null,"linkbtn"):btn("fin","J’ai fini de dîner",null,"rpgo2"))+ideaH(N.tard?"tard":"din",S.eve,C)}
     return row(x.k,st,x.n,sub,P.hm(x.t),b,rbn)}}
 
+function trop(k){var m=window.__RPTM;return m&&m.k===k&&Date.now()-m.at<120000?'<p class="rpi small" role="status" style="margin:4px 0 6px">'+esc(m.m)+'</p>':""}
 function adapt(Q,S){
   var dk=S.eve,N=S.N,r=S.r,E=X.JR[dk]||{},T=N.comp?"match":N.type,h='<section class="card sec" id="rpadapt"><div class="sechead"><h2>Adapter ma journée</h2></div>';
   h+='<div class="jh" style="margin-top:4px">Où es-tu aujourd’hui ?</div><div class="seg rps4">'+["ent","eseo","lib","match"].map(function(k){return btn("t|"+dk+"|"+k,TYN[k],T===k,"")}).join("")+'</div>';
@@ -1349,7 +1392,7 @@ function clone(o){return JSON.parse(JSON.stringify(o||{}))}
 function commit(map){
   var stamp=new Date().toISOString(),loc={};try{loc=JSON.parse(localStorage.getItem("recup-journal")||"{}")||{}}catch(e){}
   window.__JRX=window.__JRX||{};
-  Object.keys(map).forEach(function(k){var e=map[k];if(e.repas&&!Object.keys(e.repas).length)delete e.repas;e.at=stamp;window.__JRX[k]=e;loc[k]=e});
+  Object.keys(map).forEach(function(k){var e=map[k];if(e.repas&&!Object.keys(e.repas).length)delete e.repas;e.at=stamp;window.__JRX[k]=e;loc[k]=e;if(X&&X.JR)X.JR[k]=e});
   try{localStorage.setItem("recup-journal",JSON.stringify(loc))}catch(e){}
   window.__JSTAT="saving";if(window.__ghSync)window.__ghSync();if(window.__rerun)window.__rerun();plan()}
 function setR(dk,fn){var e=clone(X.JR[dk]);e.repas=e.repas||{};fn(e.repas,e);var m={};m[dk]=e;commit(m)}
@@ -1407,7 +1450,9 @@ document.addEventListener("change",function(ev){
   if((q=e.getAttribute("data-rpsel"))){if(document.body.classList.contains("lock"))window.__reopen="day:"+q;setR(q,function(r){r.t=v})}
   else if((q=e.getAttribute("data-rpn")))setC(function(c){c.notif[q]=e.checked});
   else if((q=e.getAttribute("data-rpt"))&&P.okT(v)){var a=q.split("|"),dk=a[1];
-    setR(dk,function(r){if(a[0]==="pd")r.pd=iso(Math.min(now(),P.at(dk,v)));else{var t=P.at(v<"05:00"?P.add(dk,1):dk,v);r.dEnd=iso(Math.min(now(),t))}})}
+    var tv=P.at(a[0]!=="pd"&&v<"05:00"?P.add(dk,1):dk,v);
+    window.__RPTM=tv>now()+M?{k:a[0],at:Date.now(),m:"Il n’est pas encore "+P.hm(tv)+" : j’ai gardé l’heure qu’il est."}:null;
+    setR(dk,function(r){r[a[0]==="pd"?"pd":"dEnd"]=iso(Math.min(now(),tv))})}
   else if((q=e.getAttribute("data-rpc"))){var p=q.split(".");
     if(e.type==="time"&&!P.okT(v)&&!(p[0]==="fin"&&!v))return;
     setC(function(c){if(p[0]==="pd"){c.pd[p[1]][+p[2]]=v;if(c.pd[p[1]][1]<c.pd[p[1]][0])c.pd[p[1]][p[2]==="0"?1:0]=v}else if(p[0]==="fin"){c.fin=c.fin||{};c.fin[p[1]]=v}else c[p[0]]=e.type==="time"?v:+v})}
@@ -2667,7 +2712,7 @@ function mBilan(){
   /* actions (rejouées à chaque construction de la page) */
   function commit(date,e){
     e.at=new Date().toISOString();
-    window.__JRX=window.__JRX||{};window.__JRX[date]=e;
+    window.__JRX=window.__JRX||{};window.__JRX[date]=e;JR[date]=e;
     try{var o=JSON.parse(localStorage.getItem("recup-journal")||"{}");o[date]=e;localStorage.setItem("recup-journal",JSON.stringify(o))}catch(x){}
     try{if(navigator.vibrate)navigator.vibrate(8)}catch(x){}
     window.__JSTAT="saving";window.__ghSync();window.__rerun();if(window.__repasPlan)window.__repasPlan();
@@ -3249,7 +3294,7 @@ TB.ttop=[];
       nx='<div class="nxt"><div class="nt">Aujourd\'hui · '+esc(tourFocus(tpN))+'</div>'+tourSections(tpN,todayKey).slice(0,3).map(function(x){return '<div class="nb"><b>'+esc(x.t)+'</b><span>'+esc(first(x.x))+'</span></div>'}).join("")+'</div>';
     }
     function pr(m,t,x){return '<div class="prow"><div class="pt">'+ftm(m)+'</div><div class="pb"><b>'+esc(t)+'</b><span>'+esc(x)+'</span></div></div>'}
-    window.__MATCHNX=dd!==0?null:hasT?nx:'<div class="nxt"><div class="nt">À faire d’abord</div><div class="nb"><b>À quelle heure est ton premier match ?</b><span>Petit-déjeuner, départ et échauffement se calent dessus.</span></div><div class="mrow" style="grid-template-columns:1fr auto;margin-top:8px"><input type="time" id="mnow" data-day="'+tg+'" value="09:00" aria-label="Heure du premier match"><button type="button" class="jchip on" data-matchok="'+tg+'">Valider</button></div></div>';
+    window.__MATCHNX=dd!==0?null:hasT?nx:'<div class="nxt"><div class="nt">À faire d’abord</div><div class="nb"><b>À quelle heure est ton premier match ?</b><span>Petit-déjeuner, départ et échauffement se calent dessus.</span></div><div class="mrow" style="grid-template-columns:1fr auto;margin-top:8px"><input type="time" id="mnow" data-day="'+tg+'" value="09:00" aria-label="Heure du premier match"><button type="button" class="jchip on" data-matchok="'+tg+'" data-lire="mnow">Valider</button></div></div>';
     var full="";
     if(dd<=3&&hasT){
       full='<details class="moredet inner"><summary>Toute la journée du '+esc(dd===0?"jour J":lbl(tg,{weekday:"long",day:"numeric",month:"long"}))+', heure par heure</summary>'+
@@ -4176,9 +4221,12 @@ window.__msgReplies=function(){
   add(ANT);(ANH||[]).forEach(add);return r;
 };
 window.__rerun=function(){
+  if(window.__attendre&&window.__attendre())return;
+  var remettre=window.__brouillons?window.__brouillons():null;
   var y=window.pageYOffset||0,open=[].map.call(document.querySelectorAll(".more:not([hidden])"),function(x){return x.id});
   try{window.__main()}catch(err){console.error(err)}
   open.forEach(function(id){var m=document.getElementById(id),b=document.querySelector('button[data-t="'+id+'"]');if(m&&b){m.hidden=false;b.setAttribute("aria-expanded","true");b.textContent="Réduire"}});
+  if(remettre)remettre();
   window.scrollTo(0,y);
 };
 /* l'analyse du coach est lue directement sur GitHub (une fois par ouverture), avec le jeton du widget */
@@ -4322,14 +4370,14 @@ document.addEventListener("keydown",function(e){
 var appClick=function(e){
   var t=e.target,b=t.closest?t.closest("button"):null;
   var jb=t.closest?t.closest("[data-j]"):null;
-  var mok=t.closest?t.closest("[data-matchok]"):null;if(mok){var mi=document.getElementById("mnow");window.__jmatch(mok.getAttribute("data-matchok"),mi&&mok.parentNode.contains(mi)?mi.value:"09:00");return}
+  var mok=t.closest?t.closest("[data-matchok]"):null;if(mok){var mi=document.getElementById(mok.getAttribute("data-lire")||"");window.__jmatch(mok.getAttribute("data-matchok"),(mi&&mi.value)||"09:00");return}
   var mcb=t.closest?t.closest("[data-mc]"):null;if(mcb){var mca=mcb.getAttribute("data-mc");
     if(mca==="insadd")window.__mcInsAdd();else if(mca==="insdel")window.__mcInsDel(mcb.getAttribute("data-id"));else if(mca==="obsadd")window.__mcObs();else if(mca==="obsdel")window.__mcObsDel(mcb.getAttribute("data-d"),mcb.getAttribute("data-at"));else if(mca==="tooladd")window.__mcToolAdd();else if(mca==="tooldel")window.__mcToolDel(mcb.getAttribute("data-id"));return}
   var mcm=t.closest?t.closest("[data-mcm]"):null;if(mcm){window.__MCM=mcm.getAttribute("data-mcm");[].forEach.call(mcm.parentNode.children,function(x){x.classList.toggle("on",x===mcm)});return}
   var mcp=t.closest?t.closest("[data-mcp]"):null;if(mcp){var pv=mcp.getAttribute("data-mcp");window.__MCP=window.__MCP===pv?null:pv;[].forEach.call(mcp.parentNode.children,function(x){x.classList.toggle("on",window.__MCP!=null&&x.getAttribute("data-mcp")===window.__MCP)});return}
   var wa=t.closest?t.closest("[data-wkapply]"):null;if(wa&&window.__wakeDays){var wai=document.getElementById("wk-all"),wav=wai?wai.value:"";if(!wav)return;var wset={all:[0,1,2,3,4,5,6],week:[1,2,3,4,5],we:[6,0]}[wa.getAttribute("data-wkapply")]||[],wmp={};wset.forEach(function(d){wmp[d]=wav});window.__wakeDays(wmp);return}
   var wsv=t.closest?t.closest("[data-wksave]"):null;if(wsv&&window.__wakeDays){var wmp2={};for(var wd2=0;wd2<7;wd2++){var wie=document.getElementById("wkd-"+wd2);if(wie)wmp2[wd2]=wie.value}window.__wakeDays(wmp2);return}
-  var wcl=t.closest?t.closest("[data-wkclear]"):null;if(wcl&&window.__wakeDays){var wmp3={};for(var wd3=0;wd3<7;wd3++)wmp3[wd3]="";window.__wakeDays(wmp3);return}
+  var wcl=t.closest?t.closest("[data-wkclear]"):null;if(wcl&&window.__wakeDays){var wmp3={};for(var wd3=0;wd3<7;wd3++){wmp3[wd3]="";var wx3=document.getElementById("wkd-"+wd3);if(wx3)wx3.value=wx3.defaultValue}window.__wakeDays(wmp3);return}
   var wjs=t.closest?t.closest("[data-jwakesave]"):null;if(wjs&&window.__jwake){var wji=document.getElementById("jwake");if(wji&&wji.value)window.__jwake(wjs.getAttribute("data-jwakesave"),wji.value);return}
   var dtn=t.closest?t.closest("[data-detente]"):null;if(dtn&&window.__jdetente){var dti=document.getElementById("dt-date");window.__jdetente(dti?dti.value:"",dtn.getAttribute("data-detente"));return}
   var rsm=t.closest?t.closest("[data-resume]"):null;if(rsm&&window.__jresume){window.__jresume();return}
