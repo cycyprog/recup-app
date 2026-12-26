@@ -825,7 +825,7 @@ html.dark .tabbar button[aria-selected="true"]::before{background:var(--green)}
 </div>
 <script>
 window.DATA = /*DATA*/null;
-window.__BUILD = "8e29f6f-1798304520";   /* remplacé à la publication par le numéro de version (voir publish-app.yml) */
+window.__BUILD = "9ed5a00-1798305295";   /* remplacé à la publication par le numéro de version (voir publish-app.yml) */
 </script>
 <script id="repascore">
 /* Moteur des repas : UNE seule logique pour l'onglet Repas (page) et les notifications (repas_notify.js lit ce bloc).
@@ -893,6 +893,7 @@ function make(D){
   /* compétition : tournois du plan et événements « journée entière » de l'agenda ; le type choisi à la main l'emporte */
   function comp(dk){
     var r=R(dk);if(r.t)return r.t==="match"?{name:"Tournoi"}:null;
+    if((JO.sansMatch||[]).indexOf(dk)>=0)return null;   /* jour de tournoi où il ne joue pas (dit à Claude) */
     for(var i=0;i<TOURS.length;i++)if(TOURS[i].start<=dk&&dk<=(TOURS[i].end||TOURS[i].start))return {name:TOURS[i].name||"Tournoi"};
     for(var j=0;j<EV.length;j++){var e=EV[j];if(!e.allDay||!/tournoi|championnat|interclub|\bR[123]\b|\bN[123]\b|plateau|troph/i.test(e.title||""))continue;
       if(dkey(Date.parse(e.start))<=dk&&dk<=dkey(Date.parse(e.end)-1000))return {name:String(e.title).trim()}}
@@ -1005,7 +1006,7 @@ function make(D){
 /* les dates lues par le script de l'iPhone (calendar.json) ou, à défaut, celles de jours.json : la plus récente l'emporte */
 function jours(cal,fic){var a=cal&&cal.jours,b=fic&&(fic.eseo||fic.sorties)?fic:null;var r=a&&b?(String(a.updatedAt||"")>=String(b.updatedAt||"")?a:b):a||b||null;
   /* vac : vacances scolaires (les bads y sont « à confirmer ») ; annules : bads retirés par Claude à la demande de Cyprien. L'iPhone ne les connaît pas : ils viennent toujours de jours.json ; comp : résultats de tournoi dictés à Claude (le journal l'emporte) */
-  return fic&&(fic.vac||fic.annules||fic.comp)?Object.assign({},r||{},{vac:fic.vac||[],annules:fic.annules||[],comp:fic.comp||{}}):r}
+  return fic&&(fic.vac||fic.annules||fic.comp||fic.sansMatch||fic.objectif)?Object.assign({},r||{},{vac:fic.vac||[],annules:fic.annules||[],comp:fic.comp||{},sansMatch:fic.sansMatch||[],objectif:fic.objectif||null}):r}
 return {jours:jours,make:make,DEF:DEF,IDEES:IDEES,idees:idees,idee:idee,dkey:dkey,fmt:fmt,at:at,add:add,dow:dow,hm:hm,dur:dur,monday:monday,okT:okT,ferie:ferie};
 })();
 /* ===== Le programme : UNE seule source pour l'accueil, la Semaine, les Repas, les tournois et les notifications =====
@@ -1032,6 +1033,7 @@ function tournois(o){
     if(d){if(!d.plan&&n.length>d.name.length)d.name=n;return}
     L.push({name:n,start:s,end:f,league:ligue(t)})});
   var J={};L.forEach(function(x){for(var k=x.start,n=0;k<=x.end&&n<15;k=P.add(k,1),n++)J[k]=J[k]||{name:x.name,league:x.league}});
+  ((o.JOURS||{}).sansMatch||[]).forEach(function(k){delete J[k]});
   Object.keys(o.JR||{}).forEach(function(k){var t=((o.JR[k]||{}).repas||{}).t;if(!t)return;if(t==="match"){if(!J[k])J[k]={name:"Tournoi",league:false}}else delete J[k]});
   var out=[];Object.keys(J).sort().forEach(function(k){var z=out[out.length-1];if(z&&z.name===J[k].name&&P.add(z.end,1)===k)z.end=k;else out.push({name:J[k].name,start:k,end:k,league:J[k].league})});
   return out}
@@ -1074,8 +1076,10 @@ function build(o){
     days.push(d)}
   var EN=enchainements(T);
   EN.forEach(function(e){
-    for(var i=1;i<e.T.length;i++){var L=days.filter(function(d){return d.date>e.T[i-1].end&&d.date<e.T[i].start&&/^bad/.test(d.kind)&&!(o.JR[d.date]||{}).skip&&!(o.JR[d.date]||{}).busy});
-      if(L.length>=3)L.slice(1,-1).forEach(function(d){if((o.JR[d.date]||{}).joue)return;d=days[days.indexOf(d)]=Object.assign({},d);d.inc=true;d.fac=true;d.text="Entre deux week-ends de compétition, deux bads suffisent. Viens seulement si tes jambes sont fraîches."})}
+    var ob=(o.JOURS||{}).objectif;e.obj=ob&&e.T.some(function(x){return x.start===ob})?ob:null;
+    for(var i=1;i<e.T.length;i++){if(Math.round((Date.parse(e.T[i].start)-Date.parse(e.T[i-1].end))/864e5)>7)continue;   /* plus d'une semaine entre les deux : trois bads passent */
+      var L=days.filter(function(d){return d.date>e.T[i-1].end&&d.date<e.T[i].start&&/^bad/.test(d.kind)&&!(o.JR[d.date]||{}).skip&&!(o.JR[d.date]||{}).busy});
+      if(L.length>=3)L.slice(1,-1).forEach(function(d){if((o.JR[d.date]||{}).joue)return;d=days[days.indexOf(d)]=Object.assign({},d);d.inc=true;d.fac=true;d.text=e.obj===e.T[i].start?"Semaine de ton objectif : repos conseillé. Viens seulement si tu te sens vraiment frais.":"Entre deux week-ends de compétition, deux bads suffisent. Viens seulement si tes jambes sont fraîches."})}
     days.forEach(function(d){if(d.kind==="bad"&&d.date>=o.today&&d.date>e.a&&d.date<=P.add(e.a,7)){d.kind="bad_leger";d.title="Bad léger";d.text="Semaine de récupération après "+e.T.length+" week-ends de compétition : 80 % au maximum."}})});
   return {PLAN:Object.assign({},o.PLAN,{tournaments:T,enchainements:EN,next:null,days:days}),Q:Q}}
 /* charge prévue (ch) et dosage : sur 7 jours glissants, les séances de bad restent sous la limite ; au-delà, « Bad » devient « Bad léger ».
@@ -1085,7 +1089,7 @@ function doser(days,x){
   var F={"tournoi":1.65,"bad":1,"bad_leger":.55,"bad_technique":.45,"activation":.15};
   days.forEach(function(d){
     if(d.date<x.today)return;
-    var c=(F[d.kind]||0)*cb,f=x.fait[d.date]||0;
+    var c=(d.kind==="tournoi"&&d.title==="Championnat"?1.35:F[d.kind]||0)*cb,f=x.fait[d.date]||0;
     if(d.kind==="bad"&&x.limite&&!f){var s=0;for(var i=1;i<=6;i++){var k=P.add(d.date,-i),y=D[k];if(y&&y.kind==="tournoi")continue;s+=k<x.today?(x.fait[k]||0):(y&&y.ch)||0}
       if(s+cb>x.limite+cb*.05){d.kind="bad_leger";d.title="Bad léger";d.text="Allégé pour rester sous ta limite de la semaine : placement et jeu de jambes, sans série de smashs.";d.dose="charge";c=.55*cb}}
     d.ch=f>0?f:x.saute(d.date)?0:Math.round(c)});
@@ -1774,7 +1778,7 @@ var ESTJ=0,MATCH_L=55;   /* un match = un peu plus d'une demi-heure de bad inten
   (PLAN.tournaments||[]).forEach(function(T){for(var k=T.start,i=0;k<=T.end&&k<=tk&&i<15;k=REPAS.add(k,1),i++){
     var c=compOf(k)||{},n=c.matchs!=null?+c.matchs:null,vu=0;if(n===0||(k===tk&&n==null)||(t0&&REPAS.at(k,"12:00")<t0))continue;
     SS.forEach(function(x){if(!x.est&&dkey(x.s)===k)vu+=x.l||0});if(n==null&&vu>0)continue;
-    var l=Math.round((n==null?3:n)*MATCH_L-vu),m0=(JR[k]||{}).match,a=REPAS.at(k,REPAS.okT(m0)?m0:"09:30"),b=a+(n==null?3:n)*75*6e4;if(l<=20)continue;
+    var nd=T.league?2.5:3,l=Math.round((n==null?nd:n)*MATCH_L-vu),m0=(JR[k]||{}).match,a=REPAS.at(k,REPAS.okT(m0)?m0:"09:30"),b=a+(n==null?nd:n)*75*6e4;if(l<=20)continue;
     if(k===tk){ESTJ=l;continue}SS.push({n:"Tournoi (estimé)",s:a,e:b,r:b+B(l)*H,l:l,h:B(l),est:true})}});
   SS.forEach(function(x){if(jourMatch(dkey(x.s)))x.tour=true});
   if(SS.length===n0)return;SS.sort(function(x,y){return x.s-y.s});
@@ -3162,7 +3166,7 @@ TB.wtop=[];
   var LV=lwVerdict();
   if(LV)sous("Ta limite de charge",Math.round(LW.a)+" ces 7 derniers jours, limite à "+Math.round(LW.hiv));
   if(LV)TB.wtop.push(card({key:"fenetre",title:"Ta limite de charge",icon:"bars",chip:'<span class="chip '+LV.lv+'" style="margin-left:auto">'+({under:"légère",in:"bonne",high:"haute",over:"trop haute",tour:"tournoi"})[LW.pos]+'</span>',
-    sum:'<p style="margin:0 0 8px;font-weight:600;line-height:1.35">'+esc(LV.txt)+'</p>'+lwBar()+(function(){var z=0;SS.forEach(function(x){if(x.est&&x.s>NOW-7*DAY&&x.s<=NOW)z+=x.l});return z?'<p class="small muted" style="margin:8px 0 0">Ta montre n’était pas lancée au tournoi : ces '+z+' sont estimés d’après tes matchs notés (3 par jour si tu n’as rien noté).</p>':''})(),more:lwExplain().replace('<h3>Ta bonne fenêtre de charge</h3>'+lwBar(),'')}));
+    sum:'<p style="margin:0 0 8px;font-weight:600;line-height:1.35">'+esc(LV.txt)+'</p>'+lwBar()+(function(){var z=0;SS.forEach(function(x){if(x.est&&x.s>NOW-7*DAY&&x.s<=NOW)z+=x.l});return z?'<p class="small muted" style="margin:8px 0 0">Ta montre n’était pas lancée au tournoi : ces '+z+' sont estimés d’après tes matchs notés (environ 3 par jour si tu n’as rien noté).</p>':''})(),more:lwExplain().replace('<h3>Ta bonne fenêtre de charge</h3>'+lwBar(),'')}));
   /* le bilan du coach (analyse du dimanche) */
   var aw=anLatest("semaine",1);
   if(aw){var S2=aw.semaine||{};
@@ -3209,9 +3213,10 @@ TB.ttop=[];
       e.T.forEach(function(T){if(T.start<=dAdd(k,6)&&T.end>=k)w.T.push(T)});W.push(w)}
     var mx=Math.max.apply(null,W.map(function(w){return w.ch}).concat([1])),lar=W.map(function(w){return Math.max(9,FIL.wr(w.ch/mx*100))}),court=function(T){return nomCourt(T.name).replace(" championnat","")};
     var rows=W.map(function(w,i){var der=i===W.length-1&&!w.T.length;
-      return '<div class="drow'+(w.T.length?" comp":"")+'"><div class="dd"><span>'+parseInt(w.k.slice(8),10)+"–"+parseInt(dAdd(w.k,6).slice(8),10)+'</span><small>'+esc(jm(dAdd(w.k,6),{month:"short"}))+'</small></div><span class="rbc">'+FIL.ruban(i?lar[i-1]:lar[0],lar[i],i<W.length-1?lar[i+1]:lar[i],w.T.length?"to":"pa",i===W.length-1)+(lar[i]>=32?'<b>'+Math.round(w.ch)+'</b>':'')+'</span><div class="dt"><b>'+(w.T.length?w.T.map(function(T){return esc(court(T))+(T.end>T.start?", 2 jours":"")}).join(" · "):"Récupération")+'</b><small>'+(w.es>w.en?"ESEO":w.en?"Entreprise":"Maison")+' · '+(w.n?(w.n-w.f)+" bad"+(w.n-w.f>1?"s":"")+(w.f?" + "+w.f+" au choix":der?" légers":""):"pas de bad")+'</small></div></div>'}).join("");
-    var li=["Entre deux week-ends : repos le lundi, puis deux bads légers. Celui du milieu est au choix.","Deux matins rouges de suite ? Laisse passer les bads et garde le tournoi.","Lance « Badminton » sur ta montre à chaque match : sans elle, je ne peux qu’estimer ta fatigue."];
-    if(eseo.length>=3&&lev!=null)li.splice(1,0,"Cours à l’ESEO du "+jm(eseo[0],{day:"numeric",month:"long"})+" au "+jm(eseo[eseo.length-1],{day:"numeric",month:"long"})+", réveil dès "+Q.hF(REPAS.at(todayKey,"00:00")+lev*6e4)+" : au lit vers "+Q.hF(REPAS.at(todayKey,"00:00")+(lev-450)*6e4)+" pour dormir 7 h 30.");
+      return '<div class="drow'+(w.T.length?" comp":"")+'"><div class="dd"><span>'+parseInt(w.k.slice(8),10)+"–"+parseInt(dAdd(w.k,6).slice(8),10)+'</span><small>'+esc(jm(dAdd(w.k,6),{month:"short"}))+'</small></div><span class="rbc">'+FIL.ruban(i?lar[i-1]:lar[0],lar[i],i<W.length-1?lar[i+1]:lar[i],w.T.length?"to":"pa",i===W.length-1)+(lar[i]>=32?'<b>'+Math.round(w.ch)+'</b>':'')+'</span><div class="dt"><b>'+(w.T.length?w.T.map(function(T){return (e.obj===T.start?"★ ":"")+esc(court(T))+(T.end>T.start?", 2 jours":"")}).join(" · "):"Récupération")+'</b><small>'+(w.es>w.en?"ESEO":w.en?"Entreprise":"Maison")+' · '+(w.n?(w.n-w.f)+" bad"+(w.n-w.f>1?"s":"")+(w.f?" + "+w.f+" au choix":der?" légers":""):"pas de bad")+'</small></div></div>'}).join("");
+    var OT=e.T.filter(function(T){return T.start===e.obj})[0],fac=W.some(function(w){return w.f});
+    var li=[OT?"★ "+nomCourt(OT.name)+" est ton objectif : les autres servent à y arriver en rythme, sans te vider.":"Garde de l’énergie d’un week-end à l’autre : ne cherche pas à rattraper une séance.",fac?"« Au choix » : viens seulement si tes jambes sont fraîches.":"Repos le lendemain de chaque compétition.","Deux matins rouges de suite ? Laisse passer les bads et garde le tournoi.","Lance « Badminton » sur ta montre à chaque match : sans elle, je ne peux qu’estimer ta fatigue."];
+    if(eseo.length>=3&&lev!=null)li.splice(2,0,"Cours à l’ESEO du "+jm(eseo[0],{day:"numeric",month:"long"})+" au "+jm(eseo[eseo.length-1],{day:"numeric",month:"long"})+", réveil dès "+Q.hF(REPAS.at(todayKey,"00:00")+lev*6e4)+" : au lit vers "+Q.hF(REPAS.at(todayKey,"00:00")+(lev-450)*6e4)+" pour dormir 7 h 30.");
     var t="Tes "+e.T.length+" week-ends de compétition";window.__ENCT=t;sous(t,jm(e.de,{day:"numeric",month:"long"})+" au "+jm(e.a,{day:"numeric",month:"long"})+" · "+e.jours+" jours de compétition");
     TB.ttop.push(card({key:"ench",title:t,icon:"flag",sum:'<p class="small" style="margin:0 0 10px;line-height:1.45">'+e.jours+' jours de compétition en '+(dDiff(e.a,e.de)+1)+' jours. Plus le fil est épais, plus la semaine est chargée.</p><div class="ruban enc">'+rows+'</div><ul class="mlistu" style="padding-left:18px;margin:14px 0 0">'+li.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul>'}))})();
   /* ----- phrases clés personnelles (gardées sur cet appareil) ----- */
