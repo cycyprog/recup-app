@@ -812,7 +812,7 @@ html.dark .tabbar button[aria-selected="true"]::before{background:var(--green)}
 </div>
 <script>
 window.DATA = /*DATA*/null;
-window.__BUILD = "9fcce4a-1798294844";   /* remplacé à la publication par le numéro de version (voir publish-app.yml) */
+window.__BUILD = "eee4e3d-1798295265";   /* remplacé à la publication par le numéro de version (voir publish-app.yml) */
 </script>
 <script id="repascore">
 /* Moteur des repas : UNE seule logique pour l'onglet Repas (page) et les notifications (repas_notify.js lit ce bloc).
@@ -1091,11 +1091,11 @@ var FIL=(function(){
     var R=H[o.key]||{},T=R.bbQ&&R.bbQ.length===48?R.bbQ:null,last=-1;
     if(T)for(i=0;i<48;i++)if(T[i]>=0&&i*30<=now)last=i;
     var lv=last>=0?T[last]:(R.bbNow!=null?R.bbNow:null),lm=last>=0?Math.min(now,last*30+15):now;
-    if(last>=0&&R.bbNow!=null&&now-lm<45){lv=R.bbNow;lm=now}
+    if(last>=0&&R.bbNow!=null&&!T.slice(last+1).some(function(x){return x>=0})){lv=R.bbNow;if(now-lm<45)lm=now}
     function at(m){
       if(last>=0&&m<=lm){for(var k=Math.max(0,Math.min(last,Math.floor(m/30)));k>=0;k--)if(T[k]>=0)return T[k];return us(m)}
       var d=lv==null?0:(lv-us(lm))*Math.max(0,1-(m-lm)/720);return Math.max(3,Math.min(100,us(m)+(m<lm?0:d)))}
-    return {at:at,now:lv==null?null:Math.round(lm===now?lv:at(now)),known:lv!=null,measured:last>=0,age:now-lm,usual:us}}
+    return {at:at,now:lv==null?null:Math.round(lm===now?lv:at(now)),mes:lv==null?null:Math.round(lv),known:lv!=null,measured:last>=0,age:now-lm,usual:us}}
   /* ----- le volant : bouchon vers le bas quand l'angle vaut 0 ----- */
   function vol(x,y,ang,sz,fill,ink){return '<g transform="translate('+r1(x)+' '+r1(y)+') rotate('+Math.round(ang)+') scale('+sz+') translate(-60 -150)" stroke="'+ink+'" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M44 128 18 26l12-14 12 12L60 8l18 16 12-12 12 14-26 102Z" fill="'+fill+'"/><path d="M52 128 42 24M68 128 78 24M60 128V8M26 58h68M33 88h54" fill="none"/><path d="M42 128h36v12a18 18 0 0 1-36 0Z" fill="'+fill+'"/></g>'}
   /* ----- l'arc : un dégagé, montée franche puis retombée raide ----- */
@@ -1799,8 +1799,9 @@ if(!reasons.length)reasons.push("aucun signal d'alerte");
 
 /* ---------- programme ---------- */
 /* énergie au réveil et maintenant : lues dans la courbe de la journée (bbQ) ; le minimum de Garmin peut dater d'avant le réveil */
-var BBJ=(function(){var q=TODAY.bbQ;if(!q||q.length!==48)return null;var w=TODAY.wakeup?Math.floor((+String(TODAY.wakeup).slice(0,2)*60+(+String(TODAY.wakeup).slice(3,5)))/30):14,a=-1,b=-1,i;
-  for(i=Math.max(0,w-1);i<=Math.min(47,w+2);i++)if(q[i]>a)a=q[i];for(i=0;i<48;i++)if(q[i]>=0)b=q[i];if(!nn(TODAY.bbNow))b=Math.round(TODAY.bbNow);return a>=0&&b>=0?{a:a,b:b}:null})();
+var BBJ=(function(){var q=TODAY.bbQ;if(!q||q.length!==48)return null;var w=TODAY.wakeup?Math.floor((+String(TODAY.wakeup).slice(0,2)*60+(+String(TODAY.wakeup).slice(3,5)))/30):14,a=-1,b=-1,f=0,i;
+  for(i=Math.max(0,w-1);i<=Math.min(47,w+2);i++)if(q[i]>a)a=q[i];for(i=0;i<48;i++)if(q[i]>=0){b=q[i];f=i*30+15}if(!nn(TODAY.bbNow))b=Math.round(TODAY.bbNow);
+  var m=(NOW-REPAS.at(todayKey,"00:00"))/6e4;return a>=0&&b>=0?{a:a,b:b,t:m-f>75?REPAS.hm(REPAS.at(todayKey,"00:00")+f*6e4):"maintenant"}:null})();
 /* ----- statut d'entraînement (calcul) ----- */
 var STC={SS:SS,HIST:HIST,skip:SKIP,dkey:dkey,coverFrom:S.sessionsFrom?new Date(S.sessionsFrom).getTime():null,tours:PLAN.tournaments||[]};
 var ST=statusAt(NOW,STC);
@@ -3414,7 +3415,7 @@ TB.suivi=[];
       ringBox(nn(sc)?0:sc,slCol,nn(sc)?"–":String(Math.round(sc)),"Sommeil",(nn(TODAY.sleepSec)?"pas de nuit":hmSec(TODAY.sleepSec))+(debtSeen>=4&&DEBT>0?" · dette "+fdur(DEBT):""))+
       ringBox(hvPct,hvCol,nn(hv)?"–":String(Math.round(hv)),"VFC",hrvB?"base "+Math.round(hrvB)+" ms":"ms")+'</div>'+
       '<div class="minis">'+mini("FC au repos",nn(TODAY.rhr)?"–":Math.round(TODAY.rhr)+" bpm",rhrB?"base "+Math.round(rhrB):"")+mini("Stress",nn(TODAY.stress)?"–":String(Math.round(TODAY.stress)),"moyenne du jour")+
-      mini("Énergie",BBJ?BBJ.a+" → "+BBJ.b:"–","réveil → maintenant")+'</div>';
+      mini("Énergie",BBJ?BBJ.a+" → "+BBJ.b:"–","réveil → "+(BBJ?BBJ.t:"maintenant"))+'</div>';
     TB.body.unshift(card({key:"ringsB",title:"Ton corps aujourd'hui",icon:"heart",sum:sum}));
   })();
 
@@ -3554,6 +3555,7 @@ TB.suivi=[];
   var tp=tourPhase(todayKey);if(!(tp&&tp.kind==="match"))return;
   var e=JR[todayKey]||{},c=e.comp||{},fm0=e.match||"09:00",P5=[["1","1"],["2","2"],["3","3"],["4","4"],["5","5"]],mp=window.__MYPNOW||[];
   function qseg(list,cur,kind){return '<div class="seg">'+list.map(function(x){return '<button type="button" class="'+(cur===x[0]?"on":"")+'" data-j="comp.'+kind+':'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>'}
+  sous("Jour de match",e.match?"Premier match à "+e.match:"Ton premier match");
   var html='<section class="card sec" id="matchday"><div class="sechead">'+ico("flag",ICOL.flag)+'<h2>Jour de match</h2><span class="chip orange" style="margin-left:auto">'+(e.match?"1er match "+esc(e.match):"heure à indiquer")+'</span></div>'+(window.__MATCHNX||'')+(function(){var ins=mcGet().ins.slice(0,3);return '<div class="jchips" style="margin:2px 0 10px"><button type="button" class="jchip" data-breath="3">Respirer 3 min</button></div>'+(ins.length?'<div class="doseb"><b>Ce que j’ai compris sur moi</b><span>'+ins.map(function(x){return esc(x.t)}).join(" · ")+'</span></div>':'')})()+
     (mp.length?'<p class="myp" style="margin:6px 0 10px">« '+mp.map(esc).join(' » · « ')+' »</p>':'')+
     '<div class="small muted" style="margin:8px 0 4px">Pression avant le match (1 = serein, 5 = très forte)</div>'+qseg(P5,c.pression,"pression")+
@@ -3914,7 +3916,7 @@ var APP=document.getElementById("app");
     if(hd&&hd.parentNode)hd.parentNode.removeChild(hd);
     var tx=s.cloneNode(true);Array.prototype.forEach.call(tx.querySelectorAll(".btn,button,.more,script,svg"),function(n){n.parentNode.removeChild(n)});
     var t2=document.createElement("div");t2.innerHTML=tx.innerHTML.replace(/<[^>]+>/g," ");
-    var sub=(t2.textContent||"").replace(/\s+/g," ").trim();if(sub.length>72)sub=sub.slice(0,70).replace(/\s+\S*$/,"")+"…";
+    var sub=(t2.textContent||"").replace(/\s+/g," ").trim();if(window.__SUBS&&window.__SUBS[t])sub=window.__SUBS[t];if(sub.length>72)sub=sub.slice(0,70).replace(/\s+\S*$/,"")+"…";
     return {id:s.id||"",title:t,chip:ch?ch.textContent.trim():"",cc:cc,sub:sub,body:s.innerHTML};
   }
   function jrow(p,o){
@@ -3936,7 +3938,7 @@ var APP=document.getElementById("app");
     if(s0!=null){segs.push([T(s0),T(s1)]);labs.push({t:T((s0+s1)/2),x:REPAS.hm(REPAS.at(todayKey,"00:00")+s0*6e4),f:1})}
     line.forEach(function(x){if(x.k==="dej"||x.k==="din")labs.push({t:T(x.m),x:x.tm})});
     var age=EN.age>75&&EN.measured?" à "+REPAS.hm(REPAS.at(todayKey,"00:00")+(nowM-EN.age)*6e4):"";
-    return FIL.arc({wf:function(t){return FIL.wa(EN.known?EN.at(a+t*(b-a)):50)},now:Math.max(0,Math.min(1,T(nowM))),segs:segs,labs:labs.filter(function(l){return l.x}),big:EN.known?String(EN.now):"–",small:EN.known?"énergie"+age:"énergie en attente",aria:"Ta journée en un arc, du réveil au coucher. "+(EN.known?"Énergie "+EN.now+" sur 100.":"")})}
+    return FIL.arc({wf:function(t){return FIL.wa(EN.known?EN.at(a+t*(b-a)):50)},now:Math.max(0,Math.min(1,T(nowM))),segs:segs,labs:labs.filter(function(l){return l.x}),big:EN.known?String(age?EN.mes:EN.now):"–",small:EN.known?"énergie"+age:"énergie en attente",aria:"Ta journée en un arc, du réveil au coucher. "+(EN.known?"Énergie "+(age?EN.mes:EN.now)+" sur 100"+age+".":"")})}
   function homeItems(all){
     var hero=[],nowc=[],alerts=[],pool=[];
     all.forEach(function(x){
