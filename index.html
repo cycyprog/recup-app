@@ -6,22 +6,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Récup du matin</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="fil-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Récup">
-<link rel="apple-touch-startup-image" href="splash/splash-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="splash/splash-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="splash/splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="splash/splash-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="splash/splash-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="splash/splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="splash/splash-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="splash/splash-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="splash/splash-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="splash/splash-1080x2340.png" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="splash/splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/fil-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/fil-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/fil-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/fil-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/fil-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/fil-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/fil-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/fil-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/fil-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/fil-1080x2340.png" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/fil-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#12161a" media="(prefers-color-scheme: dark)">
 <style>
@@ -669,6 +669,8 @@ textarea{font-family:var(--ui)}
 .nowwrap{display:block;margin-top:0;position:relative}
 .ftop>.nowwrap .jic.me{right:-39px}
 .nowtop.legs{grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px}
+.nowtop.legs.deux{grid-template-columns:auto repeat(2,minmax(0,1fr))}
+.nowtop.legs+.nowtop.legs{margin-top:8px}
 .nowtop.legs .nowmsg{font-size:15px;grid-column:1;margin-right:2px}
 .lg{min-height:44px;padding:0;border:1px solid var(--line-b,#c9ced4);border-radius:99px;background:var(--card);color:var(--fg);font:600 15px/1 var(--ui);cursor:pointer}
 html.dark .lg{border-color:#3a444d}
@@ -762,6 +764,7 @@ html.dark .rb.to+b{color:#2b1400}
 .heroline{line-height:1.3;margin:0 0 14px;font-family:var(--num);font-size:21px;letter-spacing:-.01em;font-weight:600}
 .rowcard .rowsub{padding-left:0;margin-left:0}
 .bigbtn{margin-top:8px;width:100%;border:0;cursor:pointer;min-height:50px;background:var(--accent);color:var(--on);font:700 16px/1.2 var(--ui);box-shadow:none;border-radius:99px;font-weight:600}
+.bigbtn.sec2{background:none;color:var(--fg);border:1.5px solid var(--line)}
 .rpgo2{display:block;width:100%;border:0;cursor:pointer;margin:4px 0 8px;min-height:50px;background:var(--accent);color:var(--on);font:700 16px/1.2 var(--ui);box-shadow:none;border-radius:99px;font-weight:600}
 .btn{width:100%;cursor:pointer;text-align:left;min-height:44px;color:var(--fg);font:650 15px/1.2 var(--ui);padding:0 16px;margin-top:14px;border-radius:99px;font-weight:600;background:var(--card);border:1px solid #c9ced4}
 .card .btn{width:auto;min-height:44px;color:var(--fg);font:650 15px/1.2 var(--ui);padding:0 16px;margin-top:14px;border-radius:99px;font-weight:600;background:var(--card);border:1px solid #c9ced4}
@@ -812,7 +815,7 @@ html.dark .tabbar button[aria-selected="true"]::before{background:var(--green)}
 </div>
 <script>
 window.DATA = /*DATA*/null;
-window.__BUILD = "eee4e3d-1798295265";   /* remplacé à la publication par le numéro de version (voir publish-app.yml) */
+window.__BUILD = "d99861b-1798297561";   /* remplacé à la publication par le numéro de version (voir publish-app.yml) */
 </script>
 <script id="repascore">
 /* Moteur des repas : UNE seule logique pour l'onglet Repas (page) et les notifications (repas_notify.js lit ce bloc).
@@ -892,6 +895,7 @@ function make(D){
   var SP=/badminton|\bbad\b|entra[iî]nement|renfo|sparring|v[eé]lo|course|corrida|muscu|natation|squash|tennis|\bfoot/i,NOT=/eseo|livret|entretien|coach/i;
   /* séance de la journée (la dernière) : annulée, elle ne compte plus ; « creneau » la donne quand même */
   function ses(dk){var E=JR[dk]||{};return E.skip||E.busy||paused(dk)||comp(dk)||(D.ROUGE===dk&&!E.go)?null:creneau(dk)}   /* ROUGE : jour de feu rouge, repos conseillé */
+  function inc(dk){return !!(PG[dk]&&PG[dk].inc)}   /* bad de vacances, à confirmer */
   function creneau(dk){
     var r=R(dk),b=null;
     if(okT(r.s))b={s:at(dk,r.s),e:okT(r.fin)?at(dk,r.fin):at(dk,r.s)+90*M,t:"Séance ajoutée",add:true};
@@ -963,7 +967,7 @@ function make(D){
   function demain(dk){
     var n1=add(dk,1),c=comp(n1),s=ses(n1),J=JR[n1]||{};
     if(c)return "Demain : "+c.name+(okT(J.match)?", premier match à "+hF(at(n1,J.match))+", réveil à "+hF(at(n1,"00:00")+reveil(n1).m*M):". Indique l’heure du premier match dans l’appli, tes rappels en dépendent")+". Sac prêt ce soir, 3 minutes de respiration avant de dormir.";
-    var g=PG[n1];return "Demain : "+(s?(g&&/^bad/.test(g.kind)?g.title.toLowerCase():s.t==="Badminton"?"bad":"séance")+" à "+hF(s.s):g&&g.kind==="activation"?"activation, 20 minutes":"repos")+"."}
+    var g=PG[n1];return "Demain : "+(s?(g&&/^bad/.test(g.kind)?g.title.toLowerCase():s.t==="Badminton"?"bad":"séance")+" à "+hF(s.s)+(inc(n1)?", à confirmer":""):g&&g.kind==="activation"?"activation, 20 minutes":"repos")+"."}
   function events(now,h){
     var out=[],end=now+(h||40)*H,d0=add(dkey(now),-1),nf=C.notif||{};
     function push(id,t,o){if(t>now+20000&&t<=end)out.push(Object.assign({id:id,at:t},o))}
@@ -976,23 +980,26 @@ function make(D){
         if(nf.soir&&!(E.comp&&(E.comp.energie||E.comp.jambes||E.comp.resultat)))push("so-"+tag,at(dk,"20:00"),{title:"Ta journée de match en 20 secondes",msg:"Résultat, énergie, jambes, souffle : c’est ce qui règle ta récupération. "+au+".",tags:["badminton"],prio:3});
         continue}
       /* le matin : remplacé par le feu du jour dès que la nuit est synchronisée (même identifiant, voir notify.py) */
-      if(nf.matin&&!(HIST[dk]||{}).notif){var ip=idee("pdg",dk,C),ti=n.ses?(g&&/^bad/.test(g.kind)?g.title:n.ses.t==="Badminton"?"Bad":"Séance")+" à "+hF(n.ses.s):g&&g.kind==="activation"?"Activation, 20 minutes":"Jour de repos";
+      if(nf.matin&&!(HIST[dk]||{}).notif){var ip=idee("pdg",dk,C),ti=n.ses?(g&&/^bad/.test(g.kind)?g.title:n.ses.t==="Badminton"?"Bad":"Séance")+" à "+hF(n.ses.s)+(inc(dk)?", à confirmer":""):g&&g.kind==="activation"?"Activation, 20 minutes":"Jour de repos";
         push("mt-"+tag,lev+20*M,{title:ti,msg:(y.off||y.pd?"":"Petit-déjeuner "+(y.pdAt-lev>35*M?"vers "+hF(y.pdAt):"maintenant")+" : "+ip.t.toLowerCase()+". ")+"Ouvre l’appli pour voir ton feu du jour.",tags:["sunrise"],prio:3})}
       if(!y.off&&nf.pd&&!y.pd&&(loin||!nf.matin)){var iq=idee("pdg",dk,C);push("rp-"+add(dk,-1).replace(/-/g,"")+"-pd",y.pdAt,{title:"Petit-déjeuner possible",msg:iq.t+"."+(y.pdType==="lib"?" À ta faim.":" À la maison jusqu’à "+hF(y.pdLim)+"."),tags:["sunrise"],prio:3})}
-      if(n.ses&&nf.coll&&!r.co){var ic=idee("coll",dk,C);push("rp-"+tag+"-coll",n.coll,{title:"Collation : "+(n.ses.t==="Badminton"?"bad":"séance")+" à "+hF(n.ses.s),msg:ic.t+". Bois aussi un grand verre d’eau.",tags:["banana"],prio:4})}
-      if(n.ses&&nf.din&&!n.dEnd){var id=idee(n.tard?"tard":"din",dk,C);push("rp-"+tag+"-din",n.ses.e+5*M,{title:"Dîner vers "+hF(n.din),msg:id.t+" ("+id.m+" min). Un vrai repas, même tard : c’est lui qui te fait récupérer.",tags:["fork_and_knife"],prio:4})}
+      if(n.ses&&nf.coll&&!r.co){var ic=idee("coll",dk,C);push("rp-"+tag+"-coll",n.coll,{title:inc(dk)?"Tu joues à "+hF(n.ses.s)+" ?":"Collation : "+(n.ses.t==="Badminton"?"bad":"séance")+" à "+hF(n.ses.s),msg:inc(dk)?"Si oui, prends ta collation maintenant : "+ic.t.charAt(0).toLowerCase()+ic.t.slice(1)+". Réponds dans l’appli : ton dîner et tes rappels suivront.":ic.t+". Bois aussi un grand verre d’eau.",tags:["banana"],prio:4})}
+      if(n.ses&&nf.din&&!n.dEnd&&!inc(dk)){var id=idee(n.tard?"tard":"din",dk,C);push("rp-"+tag+"-din",n.ses.e+5*M,{title:"Dîner vers "+hF(n.din),msg:id.t+" ("+id.m+" min). Un vrai repas, même tard : c’est lui qui te fait récupérer.",tags:["fork_and_knife"],prio:4})}
       if(nf.soir){
-        var note=E.done||(E.rpe&&Object.keys(E.rpe).length),av=n.ses&&(!note||(!n.dEnd&&!n.off));
+        var note=E.done||(E.rpe&&Object.keys(E.rpe).length),av=n.ses&&!inc(dk)&&(!note||(!n.dEnd&&!n.off));
         if(av)push("so-"+tag,Math.min(bd.at-20*M,Math.max(n.dinEnd+10*M,at(dk,"21:30"))),{title:"Ta séance et ton dîner : 10 secondes",msg:"Effort ressenti et fin du dîner : ton feu et ton petit-déjeuner de demain en dépendent. "+au+". "+demain(dk),tags:["memo"],prio:3});
         else push("so-"+tag,bd.at-45*M,{title:au,msg:demain(dk)+" Écrans coupés, lumière basse, chambre fraîche.",tags:["crescent_moon"],prio:3})}}
     return out.sort(function(a,b){return a.at-b.at})}
-  return {C:C,R:R,CO:CO,JO:JO,D:D,WK:WK,night:night,ses:ses,creneau:creneau,reveil:reveil,levHab:levHab,coucher:coucher,hF:hF,type:type,comp:comp,paused:paused,events:events,lowEnergy:lowEnergy,WHY:WHY}}
+  return {inc:inc,C:C,R:R,CO:CO,JO:JO,D:D,WK:WK,night:night,ses:ses,creneau:creneau,reveil:reveil,levHab:levHab,coucher:coucher,hF:hF,type:type,comp:comp,paused:paused,events:events,lowEnergy:lowEnergy,WHY:WHY}}
 /* les dates lues par le script de l'iPhone (calendar.json) ou, à défaut, celles de jours.json : la plus récente l'emporte */
-function jours(cal,fic){var a=cal&&cal.jours,b=fic&&(fic.eseo||fic.sorties)?fic:null;return a&&b?(String(a.updatedAt||"")>=String(b.updatedAt||"")?a:b):a||b||null}
+function jours(cal,fic){var a=cal&&cal.jours,b=fic&&(fic.eseo||fic.sorties)?fic:null;var r=a&&b?(String(a.updatedAt||"")>=String(b.updatedAt||"")?a:b):a||b||null;
+  /* vac : vacances scolaires (les bads y sont « à confirmer ») ; annules : bads retirés par Claude à la demande de Cyprien. L'iPhone ne les connaît pas : ils viennent toujours de jours.json */
+  return fic&&(fic.vac||fic.annules)?Object.assign({},r||{},{vac:fic.vac||[],annules:fic.annules||[]}):r}
 return {jours:jours,make:make,DEF:DEF,IDEES:IDEES,idees:idees,idee:idee,dkey:dkey,fmt:fmt,at:at,add:add,dow:dow,hm:hm,dur:dur,monday:monday,okT:okT,ferie:ferie};
 })();
 /* ===== Le programme : UNE seule source pour l'accueil, la Semaine, les Repas, les tournois et les notifications =====
    1. Les tournois viennent du plan ET de l'agenda de l'iPhone. 2. Les séances sont tes créneaux de bad de l'agenda.
+   Pendant les vacances, le bad est aléatoire : la séance porte « inc » (à confirmer) tant que Cyprien n'a pas répondu, et ne compte jamais comme manquée.
    3. Renfo, vélo et course sont « en option » les jours sans bad : jamais comptés comme manqués. 4. La charge prévue reste sous ta limite (doser). */
 var PROG=(function(){
 var P=REPAS,RE=/tournoi|championnat|interclub|\bR[123]\b|\bN[123]\b|play-?off|plateau|troph/i,NON=/inscription|limite|tirage|convocation|remboursement|r[eé]union|coach/i;
@@ -1025,13 +1032,16 @@ function option(p0,dk){
 function repos(dk,op,txt){return {date:dk,kind:"repos",title:"Repos",text:txt||(op?"Rien d’obligatoire. En option : "+bas(op.title)+". "+op.text:"Rien d’obligatoire. Mobilité 15 min si tu en as envie."),blocks:op&&op.blocks?op.blocks:["mobilite"],opt:op||null,dose:op?op.dose:null}}
 /* o = {PLAN, JR, EV, JOURS, HIST, today} : le programme jour par jour, de 75 jours en arrière à 75 jours en avant */
 function build(o){
+  var JO=o.JOURS||{},VAC=JO.vac||[],CGE=JO.conges||[];
+  (JO.annules||[]).forEach(function(k){var E=o.JR[k]=o.JR[k]||{};if(!E.joue)E.skip=true});
+  function inc(d){return /^bad/.test(d.kind)&&!(o.JR[d.date]||{}).joue&&(CGE.indexOf(d.date)>=0||VAC.some(function(v){return v[0]<=d.date&&d.date<=v[1]}))}
   var T=tournois(o),Q=P.make({JR:o.JR,EV:o.EV,TOURS:T,JOURS:o.JOURS,HIST:o.HIST}),B={},days=[];(o.PLAN.days||[]).forEach(function(d){B[d.date]=d});
   function tour(dk){for(var i=0;i<T.length;i++)if(T[i].start<=dk&&dk<=T[i].end)return T[i];return null}
   function ecart(dk,sens){for(var i=1;i<=7;i++){var t=tour(P.add(dk,sens*i));if(t)return {n:i,T:t}}return null}
   for(var i=-75;i<=75;i++){
     var dk=P.add(o.today,i),p0=B[dk]||null,t=tour(dk),c=t?null:Q.creneau(dk),d;
     if(!t&&p0&&!(o.EV||[]).length)c=/^bad/.test(p0.kind)?c||{t:"Badminton",hab:true}:null;   /* aucun agenda envoyé : le plan fait foi */
-    if(i<0&&p0){days.push(/^(renfo|velo|course)/.test(p0.kind)?repos(dk,option(p0,dk),p0.text):p0);continue}
+    if(i<0&&p0){days.push(/^(renfo|velo|course)/.test(p0.kind)?repos(dk,option(p0,dk),p0.text):inc(p0)?Object.assign({},p0,{inc:true}):p0);continue}
     if(t)d={date:dk,kind:"tournoi",title:t.league?"Championnat":"Tournoi",text:t.name+"."};
     else{
       var av=ecart(dk,1),ap=ecart(dk,-1);
@@ -1044,6 +1054,7 @@ function build(o){
       else if(c)d={date:dk,kind:"bad_leger",title:"Séance",text:"Séance ajoutée ou notée dans ton agenda."};
       else if(av&&av.n===1)d={date:dk,kind:"activation",title:"Activation",text:"20 min d’activation, sac prêt, coucher tôt.",blocks:["activation"]};
       else d=repos(dk,(av&&av.n<=3)||(ap&&ap.n<=2)?null:option(p0,dk),ap&&ap.n===1?"Repos complet après "+le(ap.T.name)+". Mobilité 15 min, coucher tôt.":null)}
+    if(inc(d))d.inc=true;
     days.push(d)}
   return {PLAN:Object.assign({},o.PLAN,{tournaments:T,next:null,days:days}),Q:Q}}
 /* charge prévue (ch) et dosage : sur 7 jours glissants, les séances de bad restent sous la limite ; au-delà, « Bad » devient « Bad léger ».
@@ -1066,6 +1077,7 @@ function compte(days,o){
     if(!/^bad/.test(d.kind)){if(d.kind!=="tournoi"&&(m||E.done==="oui"||E.done==="partiel"))s.bonus++;return}
     if(!m&&(E.skip||E.busy||o.pause(d.date))){s.annule++;return}
     if(d.date===o.today&&!m&&!E.done)return;
+    if(d.inc&&!m&&E.done!=="oui"&&E.done!=="partiel")return;   /* vacances : pas confirmé, pas joué, donc pas manqué */
     s.prevu++;if(m||E.done==="oui")s.fait++;else if(E.done==="partiel")s.part++;else s.rate++});
   return s}
 return {build:build,doser:doser,compte:compte,tournois:tournois,nom:nom,le:le};
@@ -1225,7 +1237,7 @@ function dayList(Q,S){
       b=(x.done?'<label class="tfield rpf"><span>Heure</span><input type="time" id="rp-pd" data-rpt="pd|'+S.eve+'" value="'+P.hm(Y.pd)+'"></label>'+btn("pdx","Annuler",null,"linkbtn"):btn("pd","Je prends mon petit-déjeuner",null,"rpgo2"))+ideaH("pdg",S.eve,C)+(Y.pdType==="lib"?"":'<p class="rpi muted small">Pas eu le temps chez toi ? Emporte une banane, un skyr et du pain, puis prends un déjeuner plus copieux.</p>')}
     else if(x.k==="dej"){sub=N.ses?"Avec des féculents":"Complet, à ta faim";b='<p class="rpi">Une part de protéines (poulet, thon, œufs), des légumes, et des féculents '+(N.ses?"en bonne quantité : pâtes, riz, pommes de terre ou pain.":"selon ta faim.")+'</p>'}
     else if(x.k==="coll"){sub=x.done?"Prise":esc(P.idee("coll",S.eve,C).t);b=btn("co",x.done?"Annuler":"Collation prise",null,x.done?"linkbtn":"rpgo2")+ideaH("coll",S.eve,C)}
-    else if(x.k==="ses"){sub="Fin vers "+P.hm(N.ses.e)+(N.ses.hab?" (créneau habituel)":"");b='<p class="rpi">Bois pendant la séance. Si elle dépasse 1 h 15, une boisson sucrée ou une banane aide à tenir jusqu’au bout.</p><p class="rpi muted small">L’heure a changé ? Utilise « Adapter ma journée » juste en dessous.</p>'}
+    else if(x.k==="ses"){sub=(Q.inc(S.eve)?"À confirmer":"Fin vers "+P.hm(N.ses.e))+(N.ses.hab?" (créneau habituel)":"");b='<p class="rpi">Bois pendant la séance. Si elle dépasse 1 h 15, une boisson sucrée ou une banane aide à tenir jusqu’au bout.</p><p class="rpi muted small">L’heure a changé ? Utilise « Adapter ma journée » juste en dessous.</p>'}
     else{sub=x.done?"Fini"+(N.off?"":" · petit-déjeuner "+(N.pdType==="lib"?"à ton réveil":"vers "+P.hm(N.pdAt))):N.ses?N.cui+" min après la séance":N.off?"Sans objectif ce soir":"À ta faim";
       b=(x.done?'<label class="tfield rpf"><span>Fini à</span><input type="time" id="rp-fin" data-rpt="fin|'+S.eve+'" value="'+P.hm(N.dEnd)+'"></label>'+btn("finx","Annuler",null,"linkbtn"):btn("fin","J’ai fini de dîner",null,"rpgo2"))+ideaH(N.tard?"tard":"din",S.eve,C)}
     return row(x.k,st,x.n,sub,P.hm(x.t),b,rbn)}}
@@ -1235,7 +1247,7 @@ function adapt(Q,S){
   h+='<div class="jh" style="margin-top:4px">Où es-tu aujourd’hui ?</div><div class="seg rps4">'+["ent","eseo","lib","match"].map(function(k){return btn("t|"+dk+"|"+k,TYN[k],T===k,"")}).join("")+'</div>';
   if(!N.comp){
     h+='<div class="jh">Séance</div>';
-    if(N.ses){h+='<p class="rpi" style="margin:0 0 8px"><b>'+esc(N.ses.t)+' de '+P.hm(N.ses.s)+' à '+P.hm(N.ses.e)+'</b></p><div class="jchips">'+btn("fin+|15","+ 15 min")+btn("fin+|30","+ 30 min")+(N.ses.tard?btn("finh|"+N.ses.tard,"Jusqu’à "+esc(N.ses.tard.replace(":00"," h"))):"")+(r.fin&&!N.ses.add?btn("finh|","Heure prévue"):"")+btn(N.ses.add?"sesx":"skip",N.ses.add?"Retirer":"Je ne peux pas y aller")+'</div>'}
+    if(N.ses){h+='<p class="rpi" style="margin:0 0 8px"><b>'+esc(N.ses.t)+' de '+P.hm(N.ses.s)+' à '+P.hm(N.ses.e)+(Q.inc(S.eve)?', à confirmer':'')+'</b></p><div class="jchips">'+btn("fin+|15","+ 15 min")+btn("fin+|30","+ 30 min")+(N.ses.tard?btn("finh|"+N.ses.tard,"Jusqu’à "+esc(N.ses.tard.replace(":00"," h"))):"")+(r.fin&&!N.ses.add?btn("finh|","Heure prévue"):"")+btn(N.ses.add?"sesx":"skip",N.ses.add?"Retirer":"Je ne peux pas y aller")+'</div>'}
     else h+=(E.skip||E.busy?'<p class="rpi" style="margin:0 0 8px">Bad annulé aujourd’hui.</p><div class="jchips">'+btn("skip","Rétablir ce bad")+'</div>':'<div class="rpadd"><input type="time" id="rp-s" value="19:00" aria-label="Début de la séance"><span>à</span><input type="time" id="rp-e" value="20:30" aria-label="Fin de la séance">'+btn("ses","Ajouter")+'</div>');
     if(N.ses)h+='<div class="jh">Ton dîner après la séance</div><div class="seg">'+[[30,"Déjà prêt<small>30 min</small>"],[45,"Je cuisine<small>45 min</small>"],[60,"Plus long<small>1 h</small>"]].map(function(c){return btn("cui|"+c[0],c[1],N.cui===c[0],"")}).join("")+'</div>';
     h+='<div class="jh">Ce soir</div><div class="jchips">'+btn("off","Resto, soirée, pas envie : aucun objectif",N.off==="libre")+'</div>'}
@@ -1295,7 +1307,7 @@ window.__repasDay=function(ctx){
   X=ctx;try{var Q=Q0(),S=state(Q),L=steps(Q,S),A={pd:["pd","Noter le petit-déjeuner"],coll:["co","Noter la collation"],din:["fin","Noter la fin du dîner"]};
     return L.filter(function(x){return x.k!=="ses"}).map(function(x){
       var past=x.past&&!x.done,st=x.done?"ok":x.k==="dej"?"nul":x===S.nx?"now":"todo",sub="";
-      if(x.k==="din")sub=x.done?"":S.N.off?"Aucun objectif ce soir":"";else if(x.k==="pd"&&!x.done&&!x.past)sub=S.Y.pdType==="lib"?"À ton réveil":"Jusqu’à "+P.hm(S.Y.pdLim);else if(x.k==="coll"&&!x.done&&!x.past)sub=P.idee("coll",S.eve,Q.C).t;
+      if(x.k==="din")sub=x.done?"":S.N.off?"Aucun objectif ce soir":"";else if(x.k==="pd"&&!x.done&&!x.past)sub=S.Y.pdType==="lib"?"À ton réveil":"Jusqu’à "+P.hm(S.Y.pdLim);else if(x.k==="coll"&&!x.done&&!x.past)sub=P.idee("coll",S.eve,Q.C).t+(Q.inc(S.eve)?", si tu joues":"");
       var m=x.t,ic=st==="ok"?CHK:"";
       var a=A[x.k]&&!x.done?A[x.k]:null,m1=(m-P.at(S.eve,"00:00"))/6e4;
       return {m:m1,k:x.k,tm:P.hm(x.t),past:past||st==="ok",ses:false,h:'<div class="filr'+(past||st==="ok"?" past":"")+'"><span class="tl-t">'+P.hm(x.t)+'</span><button type="button" class="tlgo" data-tab="repas"><span class="jm"><b>'+x.n+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span></button>'+
@@ -1360,7 +1372,7 @@ document.addEventListener("click",function(ev){
   else if(k==="finh")setR(dk,function(r){if(a[1])r.fin=a[1];else delete r.fin});
   else if(k==="ses"){var s=document.getElementById("rp-s").value,f=document.getElementById("rp-e").value;if(P.okT(s)&&P.okT(f)&&f>s)setR(dk,function(r){r.s=s;r.fin=f})}
   else if(k==="sesx")setR(dk,function(r){delete r.s;delete r.fin});
-  else if(k==="skip")setR(dk,function(r,E){if(E.skip||E.busy){delete E.skip;delete E.busy}else E.skip=true});
+  else if(k==="skip")window.__jskip(dk);
   else if(k==="hide")setC(function(c){c.hide=(c.hide||[]).concat([a[1]])});
   else if(k==="unhide")setC(function(c){c.hide=[]});
   else if(k==="test"){say("Envoi en cours…");dispatch("test").then(function(r){say(r==="ok"?"Envoyée : elle arrive dans une minute environ.":r==="droit"?"Ton jeton GitHub n’a pas le droit « Actions : Read and write ».":r==="jeton"?"Ouvre l’appli installée pour essayer.":"Pas de réseau, réessaie plus tard.")})}
@@ -1441,7 +1453,7 @@ function paint(){
   if(left!=null&&left>0&&left<30*86400000){lines.push("Ton jeton GitHub expire dans "+Math.max(1,Math.ceil(left/86400000))+" jour"+(left>86400000*1.5?"s":"")+" : crée-en un nouveau (étapes dans docs/PWA.md), puis « Oublier le jeton » et colle le nouveau.");warn=true}
   if(loaded.calAt&&Date.now()-new Date(loaded.calAt).getTime()>CAL_STALE){lines.push("Agenda non mis à jour depuis plus de 24 h : ouvre Scriptable pour le synchroniser.");warn=true}
   NOTE.innerHTML=lines.map(esc).join("<br>");NOTE.className=lines.length?"on"+(warn||status!=="ok"?" warn":""):"";
-  FOOT.innerHTML='<h3 class="mh">Données</h3><div class="mnote">Données de '+esc(when(loaded.at))+'</div><button type="button" class="mit" data-app="refresh"><span>Actualiser</span><i>›</i></button><button type="button" class="mit" data-app="collect"><span>Collecter maintenant</span><i>›</i></button><button type="button" class="mit" data-app="agenda"><span>Script d’agenda (Scriptable)</span><i>›</i></button><div id="magd" class="magd" hidden></div><button type="button" class="mit" data-app="export"><span>Exporter le journal</span><i>›</i></button><h3 class="mh">Compte</h3><button type="button" class="mit" data-app="forget"><span>Oublier le jeton</span><i>›</i></button><div class="mnote">Version '+esc(String(window.__BUILD||"").indexOf("__BUILD")===0?"de développement":String(window.__BUILD||"").split("-")[0])+'</div>';
+  FOOT.innerHTML='<h3 class="mh">Données</h3><div class="mnote">Données de '+esc(when(loaded.at))+'</div><button type="button" class="mit" data-app="refresh"><span>Actualiser</span><i>›</i></button><button type="button" class="mit" data-app="collect"><span>Collecter maintenant</span><i>›</i></button><button type="button" class="mit" data-app="agenda"><span>Script d’agenda (Scriptable)</span><i>›</i></button><div id="magd" class="magd" hidden></div><button type="button" class="mit" data-app="export"><span>Exporter le journal</span><i>›</i></button><h3 class="mh">Compte</h3><button type="button" class="mit" data-app="icone"><span>Changer d’icône ou de téléphone</span><i>›</i></button><div id="micd" class="magd" hidden></div><button type="button" class="mit" data-app="forget"><span>Oublier le jeton</span><i>›</i></button><div class="mnote">Version '+esc(String(window.__BUILD||"").indexOf("__BUILD")===0?"de développement":String(window.__BUILD||"").split("-")[0])+'</div>';
   FOOT.className="on";
 }
 /* ----- données ----- */
@@ -1548,6 +1560,11 @@ async function agenda(){
     d.innerHTML='Ce script envoie à Récup’ tes séances, tes jours de cours ESEO, tes vacances et tes soirées.<ol><li>Touche <b>Copier le script</b>.</li><li>Dans Scriptable, ouvre ton script Récup, efface tout, puis colle.</li><li>Lance-le une fois : « Agenda envoyé » doit s’afficher.</li></ol><button type="button" class="bigbtn" data-app="agcopy">Copier le script</button><p class="mnote" style="margin-top:10px">Il contient ton jeton : ne le partage pas.</p>'}
   catch(e){d.textContent="Impossible de charger le script. Vérifie ta connexion et réessaie."}
 }
+/* nouvelle icône : iOS la fige à l'installation. On installe la nouvelle à côté, on colle le jeton, puis on supprime l'ancienne */
+function icone(){
+  var d=document.getElementById("micd");if(!d)return;if(!d.hidden){d.hidden=true;return}
+  d.hidden=false;d.innerHTML='<ol><li>Touche <b>Copier le jeton</b>.</li><li>Dans Safari, ouvre <b>'+esc(location.host+location.pathname.replace(/index\.html$/,""))+'</b>.</li><li>Touche Partager, puis <b>Sur l’écran d’accueil</b>, puis Ajouter.</li><li>Ouvre la nouvelle icône, colle le jeton et touche Enregistrer.</li><li>Quand tes données s’affichent, supprime l’ancienne icône.</li></ol><button type="button" class="bigbtn" data-app="tokcopy">Copier le jeton</button><p class="mnote" style="margin-top:10px">Ton journal est en ligne : rien n’est perdu. Ne partage pas ce jeton.</p>'}
+function tokCopy(b){if(!cfg||!navigator.clipboard){b.textContent="Copie impossible ici";return}navigator.clipboard.writeText(cfg.token).then(function(){b.textContent="Copié ✓"},function(){b.textContent="Copie refusée, réessaie"})}
 function agCopy(b){if(!agTxt||!navigator.clipboard){b.textContent="Copie impossible ici";return}navigator.clipboard.writeText(agTxt).then(function(){b.textContent="Copié ✓"},function(){b.textContent="Copie refusée, réessaie"})}
 async function collect(){
   if(!cfg)return {ok:false,why:"jeton"};
@@ -1566,7 +1583,7 @@ window.__collect=collect;window.__refresh=function(){refresh()};window.__exportJ
 document.addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("[data-app]"):null;if(!b)return;
   var a=b.getAttribute("data-app");
-  if(a==="test")testTok();else if(a==="save")saveTok();else if(a==="refresh"){if(!cfg)start();else refresh()}else if(a==="forget")forget();else if(a==="export")exportJournal();else if(a==="collect")collectNow();else if(a==="agenda")agenda();else if(a==="agcopy")agCopy(b);
+  if(a==="test")testTok();else if(a==="save")saveTok();else if(a==="refresh"){if(!cfg)start();else refresh()}else if(a==="forget")forget();else if(a==="export")exportJournal();else if(a==="collect")collectNow();else if(a==="agenda")agenda();else if(a==="agcopy")agCopy(b);else if(a==="icone")icone();else if(a==="tokcopy")tokCopy(b);
 });
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target&&e.target.id==="apptok")saveTok()});
 document.addEventListener("visibilitychange",function(){if(document.visibilityState!=="visible"||!cfg||!loaded)return;if(Date.now()-loaded.at>STALE)refresh();else flush()});
@@ -2261,7 +2278,7 @@ var fAge=S.generatedAt?(NOW-new Date(S.generatedAt).getTime())/H:null,fCol=fAge=
 var syncChip=fAge!=null&&fAge>24?'<span class="syncchip red" title="Données Garmin collectées il y a '+hTxt(fAge)+'"><i class="fdot" style="background:var(--red)"></i>Garmin : '+Math.round(fAge/24)+' j</span>':'<span class="syncchip '+(S.nightLate?"orange":S.nightSynced?"green":"")+'" title="'+(fAge==null?"Heure de collecte inconnue":"Données Garmin collectées il y a "+hTxt(Math.max(0,fAge)))+'"><i class="fdot" style="background:'+fCol+'"></i>'+(S.nightSynced?"Garmin"+(S.generatedAt?" "+esc(hm(new Date(S.generatedAt).getTime())):""):S.nightLate?"Nuit non synchronisée":"Nuit en attente")+(fAge!=null&&fAge>3.5?" · il y a "+hTxt(fAge):"")+'</span>';
 
 /* ----- verdict : un seul message, qui explique la couleur ----- */
-var vTitle;
+var vTitle,INC=!!(planDay&&planDay.inc)&&!ad.annule&&!ad.conseil&&!PZ&&ad.mult!=null&&ad.mult>0;   /* bad de vacances, pas encore confirmé */
 if(tagsT.indexOf("malade")>=0)vTitle="Repos complet aujourd'hui";
 else if(planDay&&planDay.kind==="tournoi")vTitle=SANSFEU?"Match aujourd’hui":lvA==="green"?"Match aujourd'hui, tu es prêt":"Match aujourd'hui, échauffe-toi plus longtemps";
 else if(painT.indexOf("mollet")>=0)vTitle="Pas d'effort aujourd'hui";
@@ -2269,6 +2286,7 @@ else if(ad.annule)vTitle="Séance annulée, récupère";
 else if(ad.conseil)vTitle="Laisse passer la séance";
 else if(ad.mult==null||ad.mult===0)vTitle=lvA==="red"?"Repos aujourd’hui":lvA==="orange"?"Journée tranquille":"Pas de séance aujourd’hui";
 else if(planDay&&planDay.kind==="activation")vTitle="Active-toi, puis repose-toi";
+else if(INC)vTitle=lvA==="green"?"Bad à confirmer":"Bad à confirmer, en allégé";
 else if(lvA==="green")vTitle=ad.mult<100?"Séance légère prévue":"Entraîne-toi normalement";
 else if(lvA==="orange")vTitle="Entraîne-toi, mais allégé";
 else vTitle="Séance très légère, ou repos";
@@ -2303,7 +2321,7 @@ var heroDay=pauseOf(todayKey)?"Vacances.":STALE_H?"Pas de feu du jour.":NUIT_H?(
 var heroWhy=STALE_H?"Dernières données : "+fmt(new Date(S.generatedAt).getTime(),{day:"numeric",month:"long"})+". La connexion à Garmin est sans doute à renouveler : demande-le à Claude. En attendant, fie-toi à tes sensations.":
   NUIT_H&&!pauseOf(todayKey)?"Ta nuit n’est pas encore synchronisée : ouvre Garmin Connect, ton feu s’affiche juste après.":
   level==="green"||!vFlags.length||pauseOf(todayKey)?[!last?"":remNow<0.5?"Muscles reposés":"Muscles prêts dans "+hTxt(remNow),nn(TODAY.sleepSec)?"":"sommeil "+hmSec(TODAY.sleepSec),nn(HRV)?"":"VFC "+Math.round(HRV)].filter(Boolean).join(" · "):vFlags.slice(0,2).join(" ; ").replace(/^./,function(x){return x.toUpperCase()})+".";
-out.push('<section class="card verdict hero tap" role="button" tabindex="0" data-sheet="reflexion" aria-label="Pourquoi ce verdict"><h2 class="vtitle"><span class="vlab">'+heroDay+'</span> '+esc(STALE_H?"La collecte est en panne.":heroFait?(heroPasse&&!SS.some(function(x){return dkey(x.s)===todayKey})?"Séance passée, récupère bien.":"Séance faite, récupère bien."):vTitle.replace(/\.?$/,"."))+'</h2><p class="vwhy">'+esc(heroWhy)+' <span class="vmore">Pourquoi ?</span></p><!--ARC--></section>');
+out.push('<section class="card verdict hero tap" role="button" tabindex="0" data-sheet="reflexion" aria-label="Pourquoi ce verdict"><h2 class="vtitle"><span class="vlab">'+heroDay+'</span> '+esc(STALE_H?"La collecte est en panne.":heroFait&&INC&&!SS.some(function(x){return dkey(x.s)===todayKey})&&!/^(oui|partiel)$/.test((JR[todayKey]||{}).done||"")?((JR[todayKey]||{}).done==="non"?"Pas de bad, récupère bien.":"Tu as joué ?"):heroFait?(heroPasse&&!SS.some(function(x){return dkey(x.s)===todayKey})?"Séance passée, récupère bien.":"Séance faite, récupère bien."):vTitle.replace(/\.?$/,"."))+'</h2><p class="vwhy">'+esc(heroWhy)+' <span class="vmore">Pourquoi ?</span></p><!--ARC--></section>');
 
 /* ----- plan de ta journée (coach du matin) ----- */
 (function(){
@@ -2377,7 +2395,7 @@ out.push('<section class="card verdict hero tap" role="button" tabindex="0" data
     tomTxt=tom.title+" : "+tom.text;
     if(/^bad/.test(tom.kind))tomTxt+=" Le feu de demain se décidera sur ta VFC et ton sommeil de cette nuit.";
     if(!trainToday&&!nn(pctNow)){var tt=NOW+((1440-nowMin)+450)*60000,pt=remAt(tt);tomTxt+=" Demain à 7 h 30, "+(pt<0.5?"tu devrais être récupéré":"il te resterait environ "+hTxt(pt)+" de récupération")+" selon mon modèle."+(gRem!=null&&gRem-myRem>=24?" Garmin est plus prudent ("+Math.round(gRem)+" h de repos restantes) : décide demain matin avec ta VFC.":"");}
-    if(trainToday&&ad.mult>0)tomTxt+=" Comme tu t'entraînes ce soir, la fraîcheur de demain dépendra de la charge réelle de la séance.";
+    if(trainToday&&ad.mult>0)tomTxt+=(INC?" Si tu joues ce soir,":" Comme tu t'entraînes ce soir,")+" la fraîcheur de demain dépendra de la charge réelle de la séance.";
   }
 
   /* trois priorités */
@@ -2406,7 +2424,8 @@ out.push('<section class="card verdict hero tap" role="button" tabindex="0" data
   /* résumé : la consigne du jour, une fois ; l'heure est déjà dans la ligne de l'accueil */
   var sum='<p class="adtxt">'+esc(ad.text)+'</p>';
   if(planDay&&planDay.opt&&lvA!=="red"&&!painT.length&&tagsT.indexOf("malade")<0&&(planDay.blocks||[]).length)sum+='<button class="bigbtn" type="button" data-day="'+todayKey+'">Voir les exercices ('+esc(planDay.opt.title)+', en option)</button>';
-  if(isBadK&&!PZ)sum+=ad.conseil||ad.go?'<button type="button" class="linkbtn" data-j="go:1" style="margin-top:8px">'+(ad.go?"Finalement, je reste au repos":"J’y vais quand même")+'</button>':'<button type="button" class="linkbtn" data-skip="'+todayKey+'" style="margin-top:8px">'+(skipT?"Rétablir ma séance":"Je ne peux pas y aller")+'</button>';
+  if(isBadK&&!PZ)sum+=ad.conseil||ad.go?'<button type="button" class="linkbtn" data-j="go:1" style="margin-top:8px">'+(ad.go?"Finalement, je reste au repos":"J’y vais quand même")+'</button>':'<button type="button" class="linkbtn" data-skip="'+todayKey+'" style="margin-top:8px">'+(skipT?"Rétablir ma séance":INC?"Je n’y vais pas":"Je ne peux pas y aller")+'</button>';
+  if(INC)sum='<button type="button" class="bigbtn" data-joue="'+todayKey+'" style="margin:0 0 10px">Je joue</button>'+sum;
 
   /* détail : planning heure par heure */
   var nextDone=false,more='<p class="small muted" style="margin:0 0 6px">'+esc(facts.join(" · "))+'</p>'+pri.slice(0,3).map(function(p,i){return '<div class="prio"><i>'+(i+1)+'</i><span>'+p+'</span></div>'}).join("")+'<h3>Ta journée heure par heure</h3>';
@@ -2437,7 +2456,7 @@ out.push('<section class="card verdict hero tap" role="button" tabindex="0" data
     legs:JT.legs||null,tags:tagsT,pain:painT,
     debt:debtSeen>=4?Math.round(DEBT*10)/10:null,
     bedWhy:bedWhy,bedGoal:bO.abs<bO.but?null:ft(bO.but),bedEarly:bO.abs<bO.but&&rvN.src!=="match"?Q.hF(REPAS.at(todayKey,"00:00")+wakeNext*6e4):null,bedHab:ft(bO.hab),
-    wakeNext:ft(wakeNext),wakeDate:wd,wakeDef:ft(wakeDefault),wakeSet:wakeSetV||null,needMin:Math.round(needH*60),tomorrow:tom?{title:tom.title,kind:tom.kind}:null,conseil:!!ad.conseil};
+    wakeNext:ft(wakeNext),wakeDate:wd,wakeDef:ft(wakeDefault),wakeSet:wakeSetV||null,needMin:Math.round(needH*60),tomorrow:tom?{title:tom.title,kind:tom.kind}:null,conseil:!!ad.conseil,aConfirmer:INC};
   out.push(card({key:"today",title:"Ton programme",icon:"target",sum:sum,more:more}));
 })();
 
@@ -3434,8 +3453,8 @@ TB.suivi=[];
       var dk=dAdd(todayKey,j),pd=planOf(dk),pz=!!pauseOf(dk),cm=pz?null:Q.comp(dk),info=[],se=pz?null:Q.creneau(dk),ty=Q.type(dk),kd=pz||!pd?"repos":pd.kind,sk=!pz&&/^bad/.test(kd)&&!!((JR[dk]||{}).skip||(JR[dk]||{}).busy),ti=pz?"Pause":pd?pd.title:"Repos",ch=pz||!pd?0:pd.ch||0;
       if(j===0&&ad.conseil){ti="Repos conseillé";if(!loadByDay[dk])ch=0}
       if(cm)info.push(cm.name.replace(/^Tournoi (de |du |des |d’)?/,"").replace(/ championnat/,""));
-      else if(!pz){if(ty!=="lib")info.push(ty==="eseo"?"ESEO":"Entreprise");if(se)info.push(REPAS.hm(se.s));else if(pd&&pd.opt&&!(j===0&&lvA==="red"))info.push("option : "+pd.opt.title.charAt(0).toLowerCase()+pd.opt.title.slice(1))}
-      L7.push({dk:dk,kd:kd,ti:ti,sk:sk,info:info,ch:ch,comp:!!cm});
+      else if(!pz){if(ty!=="lib")info.push(ty==="eseo"?"ESEO":"Entreprise");if(se)info.push(REPAS.hm(se.s));else if(pd&&pd.opt&&!(j===0&&lvA==="red"))info.push("option : "+pd.opt.title.charAt(0).toLowerCase()+pd.opt.title.slice(1));if(pd&&pd.inc&&!sk)info.push("à confirmer")}
+      L7.push({dk:dk,kd:kd,ti:ti,sk:sk,inc:!pz&&!!(pd&&pd.inc)&&!sk&&ch>=1,info:info,ch:ch,comp:!!cm});
     }
     var ref=Math.max(CHB*2,Math.max.apply(null,L7.map(function(x){return x.ch}))),lar=L7.map(function(x){return x.ch<1?9:FIL.wr(x.ch/ref*100)}),rows="";
     L7.forEach(function(x,j){var dk=x.dk,sk=x.sk,title=x.ti,info=x.info,p=j?lar[j-1]:lar[0],n=j<6?lar[j+1]:lar[6],fort=!sk&&((j===0&&x.ch>=1)||x.comp);
@@ -3443,13 +3462,13 @@ TB.suivi=[];
         '<span class="rbc">'+FIL.ruban(p,lar[j],n,x.comp?"to":j===0&&x.ch>=1?"on":"pa",j===6)+(lar[j]>=32?'<b>'+Math.round(x.ch)+'</b>':'')+'</span><div class="dt"><b'+(sk?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(title)+'</b>'+(sk?'<small>Annulé · touche pour rétablir</small>':info.length?'<small>'+esc(info.join(" · "))+'</small>':'')+'</div><i class="dgo" aria-hidden="true"></i></div>'});
     var nxC=null,nxS=null;L7.forEach(function(x){if(!nxC&&x.comp&&!x.sk)nxC=x;if(!nxS&&!x.sk&&x.ch>=1&&!x.comp)nxS=x});
     var jour=function(x){return x.dk===todayKey?"aujourd’hui":x.dk===dAdd(todayKey,1)?"demain":fj(x.dk,{weekday:"long"})},Cap=function(t){return t.charAt(0).toUpperCase()+t.slice(1)};
-    var nB=L7.filter(function(x){return /^bad/.test(x.kd)&&!x.sk&&x.ch>=1}).length,pv=Math.round(L7.reduce(function(a,x){return a+(x.comp?0:x.ch)},0)),lm=LW?Math.round(LW.hiv):null,trop=lm&&!nxC&&pv>lm*1.05,hS=nxS&&Q.creneau(nxS.dk);
-    var lgC=nxC&&/championnat|play|\bR\d\b/i.test(nxC.ti+" "+nxC.info.join(" ")),t1=pauseOf(todayKey)?"Vacances, rien d’obligatoire.":nxC?Cap(jour(nxC))+", "+(lgC?"championnat":"tournoi")+".":nB?nB+" bad"+(nB>1?"s":"")+" d’ici "+fj(fin7,{weekday:"long"})+".":"Une semaine sans bad.",
+    var nI=L7.filter(function(x){return x.inc}).length,nB=L7.filter(function(x){return /^bad/.test(x.kd)&&!x.sk&&x.ch>=1}).length,pv=Math.round(L7.reduce(function(a,x){return a+(x.comp?0:x.ch)},0)),lm=LW?Math.round(LW.hiv):null,trop=lm&&!nxC&&pv>lm*1.05,hS=nxS&&Q.creneau(nxS.dk);
+    var lgC=nxC&&/championnat|play|\bR\d\b/i.test(nxC.ti+" "+nxC.info.join(" ")),t1=pauseOf(todayKey)?"Vacances, rien d’obligatoire.":nxC?Cap(jour(nxC))+", "+(lgC?"championnat":"tournoi")+".":nB?nB+" bad"+(nB>1?"s":"")+(nI===nB?" à confirmer":" d’ici "+fj(fin7,{weekday:"long"}))+".":"Une semaine sans bad.",
       t2=nxS&&!pauseOf(todayKey)?(nxC?"Prochain bad ":"Le prochain ")+jour(nxS)+(hS?" à "+Q.hF(hS.s):"")+".":"";
-    var li=pauseOf(todayKey)?"Aucune séance attendue jusqu’à ta reprise.":nxC?"Séances allégées avant et après.":pv?"Charge prévue : "+pv+(lm?" sur "+lm+" maximum.":"."):"Rien d’obligatoire : renfo et vélo en option.";
+    var li=pauseOf(todayKey)?"Aucune séance attendue jusqu’à ta reprise.":nxC?"Séances allégées avant et après.":pv?"Charge prévue : "+pv+(lm?" sur "+lm+" maximum":"")+(nI?", si tu joues tout.":"."):"Rien d’obligatoire : renfo et vélo en option.";
     window.__WK={lv:pauseOf(todayKey)?"blue":trop?"orange":"blue",kick:(fj(todayKey,{day:"numeric",month:"long"})+" au "+fj(fin7,{day:"numeric",month:"long"})).replace(/\b1 (?=[a-zéû])/g,"1er "),items:[
       '<section class="hz"><h2 class="vtitle">'+t1+(t2&&!nxC?" "+esc(t2):"")+'</h2><p class="vwhy">'+esc((nxC&&t2?t2+" ":"")+li)+'</p></section>',
-      '<div class="ruban" id="wklist">'+FIL.bouche(lar[0],pauseOf(todayKey)?"Profite, rien ne t’attend.":"Touche un jour pour l’ouvrir ou l’annuler.")+rows+'</div>']};
+      '<div class="ruban" id="wklist">'+FIL.bouche(lar[0],pauseOf(todayKey)?"Profite, rien ne t’attend.":nI?"Touche un jour pour dire si tu joues.":"Touche un jour pour l’ouvrir ou l’annuler.")+rows+'</div>']};
   })();
 
   /* --- Suivi : quatre tendances sur 30 jours, chacune avec sa petite courbe --- */
@@ -3823,6 +3842,9 @@ window.__gearStatus=gearStatus;
   }
   if(soir)TB.today.unshift('<section class="nowwrap" id="nowcard" aria-label="Ton bilan du soir"><div class="nowtop legs">'+soir+'</div></section>');
   else if(!hasLegs&&nowMin<15*60)TB.today.unshift('<section class="nowwrap" id="nowcard" aria-label="Tes jambes ce matin"><div class="nowtop legs"><div class="nowmsg">Jambes ?</div>'+[["fresh","Fraîches"],["ok","Normales"],["heavy","Lourdes"]].map(function(x){return '<button type="button" class="lg" data-j="legs:'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div></section>');
+  /* vacances : le bad est à confirmer, une question en une touche tant qu'il n'a pas commencé */
+  if(INC&&!heroPasse&&!(seS&&NOW>=seS.s)){var qB='<div class="nowtop legs deux"><div class="nowmsg">'+(seS?'Bad à '+Qs.hF(seS.s)+' ?':'Bad ce soir ?')+'</div><button type="button" class="lg" data-joue="'+todayKey+'">Je joue</button><button type="button" class="lg" data-skip="'+todayKey+'">Pas ce soir</button></div>',n0=TB.today[0]||"";
+    if(/id="nowcard"/.test(n0))TB.today[0]=n0.replace("</section>",qB+"</section>");else TB.today.unshift('<section class="nowwrap" id="nowcard" aria-label="Ton bad de ce soir">'+qB+'</section>')}
   window.__NOW={cur:cur};
 })();
 
@@ -3961,6 +3983,7 @@ var APP=document.getElementById("app");
     if(prog&&!pauseOf(todayKey)&&(p=parseCard(prog))){var hd2=String(ad.head||"").split(" · "),opD=planDay&&planDay.opt,seR=RQ().creneau(todayKey);
       if(ad.annule)hd2=["Bad annulé","Touche pour le rétablir"];else if(ad.conseil)hd2=["Repos conseillé",(seR?"Bad à "+RQ().hF(seR.s)+" : ":"")+"laisse passer"];
       else if(ad.mult==null&&planDay&&planDay.kind==="repos"&&!tagsT.length)hd2=lvA==="red"?["Envie de bouger ?","Marche ou vélo très facile, 20 à 30 min"]:opD&&!painT.length?["En option : "+opD.title.charAt(0).toLowerCase()+opD.title.slice(1),lvA==="orange"?"Version courte, sans forcer":"Si tu te sens bien"]:["Mobilité, 15 min","Si tu en as envie"];
+      else if(INC)hd2=["Bad à confirmer",(planDay.kind==="bad"?"Séance normale":"Séance légère")+" si tu joues"];
       var trn=!!c.trainToday&&!te.skip;
       var trS=trn&&!sessStarted&&!heroPasse;
       at(trn&&c.session?tmn(c.session):ad.conseil&&seR?(seR.s-REPAS.at(todayKey,"00:00"))/6e4:1020,jrow(p,{key:"Ton programme",tm:trn&&c.session?c.session:"",title:hd2[0],detail:hd2[1]||firstSent(ad.text),chip:"",cc:"",st:sessStarted?"ok":(trn&&!heroPasse?"now":"todo")}).replace('class="jr"','class="jr'+(trS?" sess":"")+'"'),{past:sessStarted||(trn&&heroPasse),ses:trS})}
@@ -4032,7 +4055,8 @@ window.__setTab=function(k){
   var c=window.__COACHB;if(!c){window.BRIEF=null;return}
   bilanHtml();var wk=window.__WEEK||null,dw=dowOf(todayKey);
   var NAME={green:"vert",orange:"orange",red:"rouge"};
-  var title="Feu "+NAME[c.level]+" · "+c.head+(c.session&&c.trainToday?" à "+c.session.replace(/^0/,"").replace(":00"," h").replace(":"," h "):""),L=[heroWhy,c.text];
+  var title="Feu "+NAME[c.level]+" · "+c.head+(c.session&&c.trainToday?" à "+c.session.replace(/^0/,"").replace(":00"," h").replace(":"," h ")+(c.aConfirmer?", à confirmer":""):""),L=[heroWhy,c.text];
+  if(c.aConfirmer)L.push("Dis dans l’appli si tu joues.");
   var Yn=RQ().night(dkey(NOW-DAY));if(!Yn.pd&&!Yn.off&&Yn.pdAt>NOW)L.push("Petit-déjeuner vers "+REPAS.hm(Yn.pdAt)+".");
   if(window.__ILL)L.push("Début de maladie possible : "+window.__ILL+". Lève le pied et surveille la fièvre.");
   else if(window.__OVER)L.push("Surcharge : "+window.__OVER);
@@ -4053,7 +4077,8 @@ window.__jcomptxt=function(date,key,v){var e=JSON.parse(JSON.stringify(JR[date]|
   e.at=new Date().toISOString();window.__JRX=window.__JRX||{};window.__JRX[date]=e;JR[date]=e;
   try{var o=JSON.parse(localStorage.getItem("recup-journal")||"{}");o[date]=e;localStorage.setItem("recup-journal",JSON.stringify(o))}catch(x){}
   window.__JSTAT="saving";window.__ghSync()};
-window.__jskip=function(date){var e=JSON.parse(JSON.stringify(JR[date]||{}));if(e.skip||e.busy){delete e.skip;delete e.busy}else e.skip=true;if(document.body.classList.contains("lock"))window.__reopen="day:"+date;window.__jcommit(date,e)};
+window.__jskip=function(date){var e=JSON.parse(JSON.stringify(JR[date]||{}));if(e.skip||e.busy){delete e.skip;delete e.busy;if((((DATA||{}).jours||{}).annules||[]).indexOf(date)>=0)e.joue=true}else{e.skip=true;delete e.joue}if(document.body.classList.contains("lock"))window.__reopen="day:"+date;window.__jcommit(date,e)};
+window.__jjoue=function(date){if(!/^\d{4}-\d\d-\d\d$/.test(date||""))return;var e=JSON.parse(JSON.stringify(JR[date]||{}));e.joue=true;delete e.skip;delete e.busy;if(document.body.classList.contains("lock"))window.__reopen="day:"+date;window.__jcommit(date,e)};
 window.__jsaveq=function(date,e){e.at=new Date().toISOString();window.__JRX=window.__JRX||{};window.__JRX[date]=e;JR[date]=e;try{var o=JSON.parse(localStorage.getItem("recup-journal")||"{}");o[date]=e;localStorage.setItem("recup-journal",JSON.stringify(o))}catch(x){}window.__JSTAT="saving";window.__ghSync()};
 window.__jgoal=function(field,v){var cur=null,ck=null;Object.keys(JR).sort().forEach(function(k){if(JR[k].goal){cur=JR[k].goal;ck=k}});var g=JSON.parse(JSON.stringify(cur||{}));v=String(v||"").trim().slice(0,30);if(v)g[field]=v;else delete g[field];
   var e=JSON.parse(JSON.stringify(JR[todayKey]||{}));e.goal=g;window.__jsaveq(todayKey,e)};
@@ -4156,9 +4181,10 @@ function dayDetail(dk){
   var icn=d&&/^renfo/.test(d.kind)?"bars":d&&d.kind==="tournoi"?"flag":"cal";
   if(!d)return {title:"Hors programme",icon:"cal",html:'<p class="small muted">'+esc(lab)+'</p><p>Trop loin pour être prévu.</p>'};
   var Q=RQ(),se=Q.creneau(dk),bad=/^bad/.test(d.kind),sk=!!((JR[dk]||{}).skip||(JR[dk]||{}).busy),op=d.opt||null;
-  var h='<p class="small muted" style="margin:0 0 8px">'+esc(lab)+(isT?" · aujourd'hui":dk<todayKey?" · passé":"")+(bad&&se?" · "+Q.hF(se.s)+" à "+Q.hF(se.e):"")+'</p>'+(isT?'':'<p style="margin:0 0 8px">'+esc(d.text)+'</p>')+
+  var h='<p class="small muted" style="margin:0 0 8px">'+esc(lab)+(isT?" · aujourd'hui":dk<todayKey?" · passé":"")+(bad&&se?" · "+Q.hF(se.s)+" à "+Q.hF(se.e):"")+'</p>'+(isT||sk?'':'<p style="margin:0 0 8px">'+esc(d.text)+'</p>')+
     (bad&&d.ch&&dk>todayKey&&!sk?'<p class="small muted" style="margin:0 0 8px">Charge prévue : '+Math.round(d.ch)+'. Le jour même, ton feu peut l’alléger.</p>':'')+
-    (bad&&dk>=todayKey?'<button type="button" class="bigbtn" data-skip="'+dk+'">'+(sk?"Rétablir ce bad":"Je ne peux pas y aller")+'</button>'+(sk?'<p class="small muted" style="margin:8px 0 0">Annulé : tes repas et les autres séances de la semaine en tiennent compte.</p>':''):'')+
+    (bad&&d.inc&&dk>=todayKey&&!sk?'<p style="margin:0 0 10px">C’est les vacances : ce bad n’est pas sûr. Dis-moi si tu joues, tes repas et tes rappels suivront.</p><button type="button" class="bigbtn" data-joue="'+dk+'" style="margin-bottom:8px">Je joue</button>':'')+
+    (bad&&dk>=todayKey?'<button type="button" class="bigbtn'+(d.inc&&!sk?' sec2':'')+'" data-skip="'+dk+'">'+(sk?"Rétablir ce bad":d.inc?"Je n’y vais pas":"Je ne peux pas y aller")+'</button>'+(sk?'<p class="small muted" style="margin:8px 0 0">Annulé : tes repas et les autres séances de la semaine en tiennent compte.</p>':''):'')+
     (dk>todayKey&&dk<=dAdd(todayKey,14)&&window.__repasJour&&!pauseOf(dk)?window.__repasJour(window.__RPX,dk):'');
   if(d.dose&&d.dose!=="charge")h+='<div class="doseb"><b>Dosage</b><span>'+esc(d.dose)+'</span></div>';
   var blocks=(d.blocks||[]).slice();
@@ -4217,6 +4243,7 @@ window.__openSheet=openSheet;
 if(window.__reopen){var rk=window.__reopen;window.__reopen=null;setTimeout(function(){openSheet(rk)},0)}
 if(!window.__wired){window.__wired=1;
 SHEET.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;if(t.closest("[data-close]")){closeSheet();return}
+  var jo1=t.closest("[data-joue]");if(jo1){window.__jjoue(jo1.getAttribute("data-joue"));return}
   var sk1=t.closest("[data-skip]");if(sk1){window.__jskip(sk1.getAttribute("data-skip"));return}
   var x=t.closest("[data-exo]"),y=t.closest("[data-exo-done]"),wl=t.closest("[data-ld]");
   if(wl){var ql=wl.getAttribute("data-ld").split("|");window.__jexo(ql[0],"ld",ql[1],ql[2]);return}
@@ -4247,6 +4274,7 @@ var appClick=function(e){
   var cdn=t.closest?t.closest("[data-cd]"):null;if(cdn&&window.__jcd){window.__jcd(+cdn.getAttribute("data-cd"));return}
   var pst=t.closest?t.closest("[data-post]"):null;if(pst&&window.__jpost){window.__jpost(+pst.getAttribute("data-post"));return}
   var gb=t.closest?t.closest("[data-gear]"):null;if(gb&&window.__jgear){window.__jgear(gb.getAttribute("data-gear"));return}
+  var jo0=t.closest?t.closest("[data-joue]"):null;if(jo0&&window.__jjoue){window.__jjoue(jo0.getAttribute("data-joue"));return}
   var sk0=t.closest?t.closest("[data-skip]"):null;if(sk0&&window.__jskip){window.__jskip(sk0.getAttribute("data-skip"));return}
   var oj=t.closest?t.closest("[data-openjournal]"):null;if(oj){var tm=document.getElementById("todaymore");if(tm)tm.open=true;var jj=document.getElementById("journal");if(jj&&jj.scrollIntoView)jj.scrollIntoView({block:"start"});return}
   var cg=t.closest?t.closest("[data-collect]"):null;if(cg&&window.__collectGo){window.__collectGo();return}
@@ -4400,7 +4428,7 @@ function close(){m.classList.remove("open");setTimeout(function(){if(!m.classLis
 document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;
   var b=t.closest("[data-menu]");if(b){var a=b.getAttribute("data-menu");if(a==="open"){e.preventDefault();open(b.getAttribute("data-menu-item"))}else if(a==="close")close();return}
   var th=t.closest("[data-theme-set]");if(th){window.__theme.set(th.getAttribute("data-theme-set"));[].forEach.call(document.querySelectorAll("[data-theme-set]"),function(x){var on=x===th;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});return}
-  var d=t.closest("#appfoot [data-app]");if(d&&["forget","agenda","agcopy"].indexOf(d.getAttribute("data-app"))<0)close()});
+  var d=t.closest("#appfoot [data-app]");if(d&&["forget","agenda","agcopy","icone","tokcopy"].indexOf(d.getAttribute("data-app"))<0)close()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!m.hidden)close()});
 window.__menu={open:open,close:close};
 })();

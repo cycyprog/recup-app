@@ -3,8 +3,8 @@
    dans localStorage. La page gardée s'ouvre tout de suite, puis la version en ligne la remplace en arrière-plan ;
    le script « updatejs » de la page recharge l'appli quand un nouveau numéro de version est publié.
    Changer VERSION si la liste SHELL change ; les anciens caches sont supprimés à l'activation. */
-const VERSION = "recup-shell-v5";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "hanken.woff2"];
+const VERSION = "recup-shell-v6";
+const SHELL = ["./", "index.html", "manifest.webmanifest", "fil-180.png", "fil-192.png", "fil-512.png", "hanken.woff2"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
