@@ -210,9 +210,6 @@ h2{margin:0 0 10px;letter-spacing:-.01em;text-transform:none;color:var(--fg);fon
 .trow:last-child{border-bottom:0}
 .spark2{width:100px;height:30px}
 .rem{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14.5px;line-height:1.35}
-.cmpsel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-.cmpsel label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);font-weight:600}
-.cmpsel select{width:100%;font:600 14px var(--ui);padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
 .dtab th{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line,rgba(127,127,127,.25));font-weight:600;color:var(--muted,#777);font-size:12px;vertical-align:baseline}
 .dtab td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line,rgba(127,127,127,.25));vertical-align:baseline;font-weight:600}
 .jrow{display:grid;grid-template-columns:78px 1fr;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
@@ -220,11 +217,6 @@ h2{margin:0 0 10px;letter-spacing:-.01em;text-transform:none;color:var(--fg);fon
 .jd{flex:none;min-width:76px;text-align:center;color:var(--accent);line-height:1;font-size:13px;font-weight:700}
 .jchs{display:flex;flex-wrap:wrap;gap:5px}
 .jn{margin-top:4px;line-height:1.35}
-.ldprog{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
-.ldprog:last-child{border-bottom:0}
-.ldprog .ln{display:flex;flex-direction:column;gap:2px;min-width:0}
-.ldprog .ln b{font-size:14px;font-weight:600;line-height:1.3}
-.ldprog .spark{width:110px;height:30px;flex:none}
 .calcell b{font-weight:600}
 .calcell.g{background:var(--green-soft);color:var(--green-t)}
 .calcell.o{background:var(--orange-soft);color:var(--orange-t)}
@@ -669,6 +661,21 @@ textarea{font-family:var(--ui)}
 .nowwrap{display:block;margin-top:0;position:relative}
 .ftop>.nowwrap .jic.me{right:-39px}
 .nowtop.legs{grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px}
+.mxm{margin:6px 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--fg)}
+.mxt{font-weight:650;font-size:16px}
+.mxq{font-size:15px;margin:10px 0 6px;line-height:1.35}
+.mxl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 10px;align-items:center;min-height:38px;font-size:15px;border-bottom:1px solid var(--line)}
+.mxf{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:4px}
+.mxl b{font-weight:600}
+.mxl span{color:var(--muted)}
+.mxl i{font-style:normal;font-weight:600;border:1.5px solid var(--line-b,#c9ced4);border-radius:99px;padding:3px 11px}
+.mxl i.g{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.mxb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 10px;margin:8px 0 0;align-items:end}
+.mxb div{display:flex;flex-direction:column;align-items:center;text-align:center}
+.mxb b{font-size:19px;font-weight:650}
+.mxb i{width:100%;max-width:56px;border-radius:10px 10px 4px 4px;background:var(--accent);margin:4px 0 6px}
+.mxb span{font-size:14px;font-weight:600}
+.mxb small{font-size:12.5px;color:var(--muted);min-height:1.3em}
 .nowtop.legs.deux{grid-template-columns:auto repeat(2,minmax(0,1fr))}
 .nowtop.legs+.nowtop.legs{margin-top:8px}
 .nowtop.legs .nowmsg{font-size:15px;grid-column:1;margin-right:2px}
@@ -818,7 +825,7 @@ html.dark .tabbar button[aria-selected="true"]::before{background:var(--green)}
 </div>
 <script>
 window.DATA = /*DATA*/null;
-window.__BUILD = "d331c77-1798302086";   /* remplacé à la publication par le numéro de version (voir publish-app.yml) */
+window.__BUILD = "8e29f6f-1798304520";   /* remplacé à la publication par le numéro de version (voir publish-app.yml) */
 </script>
 <script id="repascore">
 /* Moteur des repas : UNE seule logique pour l'onglet Repas (page) et les notifications (repas_notify.js lit ce bloc).
@@ -1731,7 +1738,14 @@ function nomCourt(n){return String(n).replace(/^Tournoi (national )?(de (?!l’)
 function jourMatch(k){return (PLAN.tournaments||[]).some(function(T){return T.start<=k&&k<=T.end})}
 function compDe(k){return !jourMatch(k)&&jourMatch(REPAS.add(k,-1))?REPAS.add(k,-1):k}   /* le jour où ranger ce qui est noté ce jour-là */
 var COMPD=((DATA||{}).jours||{}).comp||{};   /* dictés à Claude dans la conversation : complètent le journal, sans jamais le remplacer */
+/* comp.m = les matchs du jour, dans l'ordre : {p: pression juste avant (1 à 5, null = pas notée), p2: pression après la respiration, r: "g" gagné ou "d" perdu, at, fin}.
+   Quand elle existe, elle fait foi : nombre de matchs, pression du premier match et match à partir duquel il est détendu s'en déduisent. */
+function mP(x){return x.p2||x.p||null}
 function compOf(k){
+  var o=compBrut(k),m=o&&Array.isArray(o.m)?o.m:[];if(!m.length)return o;
+  var f=m.filter(function(x){return x.r}).length,det=null;m.forEach(function(x,i){if(det==null&&mP(x)&&mP(x)<=2)det=i+1});
+  o.matchs=String(f||m.length);if(m[0].p)o.pression=String(m[0].p);if(det)o.detente=String(Math.min(4,det));return o}
+function compBrut(k){
   if(compDe(k)!==k)return null;var n=REPAS.add(k,1),c=(JR[k]||{}).comp,d=jourMatch(k)&&!jourMatch(n)?(JR[n]||{}).comp:null,q=COMPD[k];if(!c&&!d&&!q)return null;
   var o=Object.assign({},q||{},d||{},c||{});Object.keys(o).forEach(function(x){if(o[x]==="")delete o[x]});return Object.keys(o).length?o:null}
 function compJours(){var o={};Object.keys(JR).forEach(function(k){if((JR[k]||{}).comp)o[compDe(k)]=1});Object.keys(COMPD).forEach(function(k){o[k]=1});return Object.keys(o).sort()}
@@ -1754,14 +1768,14 @@ var TODAY = (HIST[dkey(NOW)]) || S.today || {};
 var HRV = !nn(TODAY.hrv)?TODAY.hrv:(S.morning||{}).hrv, SLP = !nn(TODAY.sleepScore)?TODAY.sleepScore:(S.morning||{}).sleep;
 var LEGSADJ={fresh:-6,ok:0,heavy:12};
 /* ---------- tournois joués sans lancer la montre : charge estimée d'après les matchs notés (3 par défaut), complétée si la montre n'en a vu qu'une partie ---------- */
-var MATCH_L=55;   /* un match = un peu plus d'une demi-heure de bad intense ; repère : une séance normale fait environ 95 */
+var ESTJ=0,MATCH_L=55;   /* un match = un peu plus d'une demi-heure de bad intense ; repère : une séance normale fait environ 95 */
 (function(){
   var B=function(l){return l<(P.b1||100)?(P.h1||12):l<(P.b2||200)?(P.h2||24):l<(P.b3||300)?(P.h3||36):(P.h4||48)},CH=P.chain==null?.5:P.chain,t0=S.sessionsFrom?new Date(S.sessionsFrom).getTime():null,tk=dkey(NOW),n0=SS.length;
   (PLAN.tournaments||[]).forEach(function(T){for(var k=T.start,i=0;k<=T.end&&k<=tk&&i<15;k=REPAS.add(k,1),i++){
     var c=compOf(k)||{},n=c.matchs!=null?+c.matchs:null,vu=0;if(n===0||(k===tk&&n==null)||(t0&&REPAS.at(k,"12:00")<t0))continue;
     SS.forEach(function(x){if(!x.est&&dkey(x.s)===k)vu+=x.l||0});if(n==null&&vu>0)continue;
     var l=Math.round((n==null?3:n)*MATCH_L-vu),m0=(JR[k]||{}).match,a=REPAS.at(k,REPAS.okT(m0)?m0:"09:30"),b=a+(n==null?3:n)*75*6e4;if(l<=20)continue;
-    if(b>NOW)b=NOW;SS.push({n:"Tournoi (estimé)",s:a,e:b,r:b+B(l)*H,l:l,h:B(l),est:true})}});
+    if(k===tk){ESTJ=l;continue}SS.push({n:"Tournoi (estimé)",s:a,e:b,r:b+B(l)*H,l:l,h:B(l),est:true})}});
   SS.forEach(function(x){if(jourMatch(dkey(x.s)))x.tour=true});
   if(SS.length===n0)return;SS.sort(function(x,y){return x.s-y.s});
   SS.forEach(function(x,i){var p=SS[i-1];if(p&&p.r>x.e&&(x.est||p.est)){var plus=(p.r-x.e)/H*CH;x.h+=plus;x.r+=plus*H}});
@@ -1809,6 +1823,7 @@ var rhrDelta=(!nn(TODAY.rhr)&&!nn(rhrB))?TODAY.rhr-rhrB:null;
    Le solde s'efface de 20 % par jour : une nuit courte pèse encore à moitié 3 jours après, presque plus après 2 semaines. */
 var SLEEP_TARGET=7.5*3600,DEBT_DECAY=0.8,DEBT_HI=4,DEBT_MID=2.5;
 var loadByDay={};SS.forEach(function(x){var k=dkey(x.e||x.s);loadByDay[k]=(loadByDay[k]||0)+(x.l||0)});
+if(ESTJ)loadByDay[todayKey]=(loadByDay[todayKey]||0)+ESTJ;
 function sleepNeed(k,prevK){var n=SLEEP_TARGET+Math.min(30,(loadByDay[prevK]||0)/100*10)*60;
   var tg=((JR[prevK]||{}).tags||[]).concat((JR[k]||{}).tags||[]);if(tg.indexOf("malade")>=0)n+=30*60;return n}
 function napSec(k){var r=HIST[k]||{};if(!nn(r.napSec)&&r.napSec>0)return Math.min(3600,r.napSec);var v=(JR[k]||{}).nap;return v==="courte"?1200:v==="longue"?2700:0}
@@ -2534,15 +2549,62 @@ function compQ(tpS){
       ["repas","Repas avant le premier match",[["bon","Bien mangé"],["leger","Léger"],["rien","Presque rien"]]],
       ["eau","Eau avant le premier match",[["bien","Bien bu"],["peu","Peu bu"]]]].concat(CQ);
   return CQ}
+function compQm(tpS,day){var m=((compOf(day)||{}).m||[]).length;return compQ(tpS).filter(function(q){return q[0]!=="pression"&&!(m&&q[0]==="matchs")})}
 function compSeg(day,q,C){return '<div class="small muted" style="margin:8px 0 4px">'+q[1]+'</div><div class="seg">'+q[2].map(function(x){return '<button type="button" class="'+(C[q[0]]===x[0]?"on":"")+'" data-comp="'+day+'|'+q[0]+'|'+esc(x[0])+'">'+x[1]+'</button>'}).join("")+'</div>'}
 window.__jcomp=function(day,key,val){
   day=compDe(String(day||""));if(!/^\d{4}-\d\d-\d\d$/.test(day)||day>todayKey)return;
-  var e=JSON.parse(JSON.stringify(JR[day]||{})),n=REPAS.add(day,1),c=Object.assign({},compOf(day)||{});
+  var e=JSON.parse(JSON.stringify(JR[day]||{})),n=REPAS.add(day,1),c=Object.assign({},compBrut(day)||{});
   if(c[key]===val){if((COMPD[day]||{})[key]!=null)c[key]="";else delete c[key]}else c[key]=val;   /* « » : effacé à la main, même si Claude l'avait noté */
   if(Object.keys(c).length)e.comp=c;else delete e.comp;
   if(jourMatch(day)&&!jourMatch(n)&&(JR[n]||{}).comp){var f=JSON.parse(JSON.stringify(JR[n]));delete f.comp;window.__jsaveq(n,f)}   /* rangé au bon jour : plus de copie au lendemain */
   if(document.body.classList.contains("lock"))window.__reopen="day:"+day;
   window.__jcommit(day,e)};
+
+/* ----- match par match : deux touches, la pression avant, le résultat après ----- */
+function mBoite(day){
+  var c=compOf(day)||{},m=c.m||[],live=day===todayKey,z=m[m.length-1],ouvert=!!(z&&!z.r),faits=ouvert?m.slice(0,-1):m,n=faits.length+1;
+  function b(op,v,lab,on){return '<button type="button" class="'+(on?"on":"")+'" data-m="'+day+'|'+op+'|'+v+'">'+lab+'</button>'}
+  function ech(op){return '<div class="seg">'+[1,2,3,4,5].map(function(v){return b(op,v,v)}).join("")+'</div>'}
+  function q(t){return '<div class="mxq">'+t+'</div>'}
+  function pr(x){return x.p?"pression "+x.p+(x.p2?" puis "+x.p2:""):"pression pas notée"}
+  var h='<div class="mxm"><div class="mxt">Match par match</div>'+faits.map(function(x,i){return '<div class="mxl"><b>Match '+(i+1)+'</b><span>'+pr(x)+'</span><i class="'+(x.r==="g"?"g":"")+'">'+(x.r==="g"?"Gagné":"Perdu")+'</i></div>'}).join("");
+  if(ouvert){
+    var souffle=((JR[day]||{}).detente||[]).some(function(d){return z.at&&d.at>z.at});
+    h+='<div class="mxl"><b>Match '+n+'</b><span>'+pr(z)+'</span></div>';
+    if(live&&z.p&&!z.p2&&souffle)h+=q("Et après ta respiration ?")+ech("p2");
+    else if(live&&z.p>=4&&!z.p2&&!/data-breath/.test(window.__MATCHNX||""))h+='<div class="jchips" style="margin:6px 0 2px"><button type="button" class="jchip" data-breath="3">Pression forte : respirer 3 min</button></div>';
+    h+=q("Résultat du match "+n)+'<div class="seg">'+b("r","g","Gagné")+b("r","d","Perdu")+'</div>'}
+  var li=[];
+  if(!ouvert&&m.length<9)h+=q("Match "+n+" : ta pression juste avant (1 = serein, 5 = très forte)")+ech("p");
+  if(!ouvert&&m.length<9&&!live)li.push('<button type="button" class="linkbtn" data-m="'+day+'|p|0">Je ne l’ai pas notée</button>');
+  if(m.length)li.push('<button type="button" class="linkbtn" data-m="'+day+'|x|1">Corriger le dernier</button>');
+  return h+(li.length?'<div class="mxf">'+li.join("")+'</div>':'')+'</div>'}
+window.__jm=function(day,op,val){
+  day=compDe(String(day||""));if(!/^\d{4}-\d\d-\d\d$/.test(day)||day>todayKey||!jourMatch(day))return;
+  var e=JSON.parse(JSON.stringify(JR[day]||{})),c=Object.assign({},compBrut(day)||{}),m=JSON.parse(JSON.stringify(c.m||[])),z=m[m.length-1],at=new Date(DATA.now?NOW:Date.now()).toISOString(),v=+val;
+  if(op==="p"&&(!z||z.r)&&m.length<9&&v>=0&&v<=5)m.push({p:v||null,at:at});
+  else if(op==="p2"&&z&&!z.r&&v>=1&&v<=5)z.p2=v;
+  else if(op==="r"&&z&&!z.r&&(val==="g"||val==="d")){z.r=val;z.fin=at}
+  else if(op==="x"&&z){if(z.r){delete z.r;delete z.fin}else if(z.p2)delete z.p2;else m.pop()}
+  else return;
+  if(m.length)c.m=m;else delete c.m;
+  if(Object.keys(c).length)e.comp=c;else delete e.comp;
+  if(document.body.classList.contains("lock"))window.__reopen="day:"+day;
+  window.__jcommit(day,e)};
+/* bilan de tous les matchs notés : pression au 1er, 2e, 3e, 4e match et plus ; effet de la respiration ; résultats selon la pression */
+function mBilan(){
+  var R=[[],[],[],[]],jours=0,tous=[],res=[];
+  compJours().forEach(function(k){var m=(compOf(k)||{}).m||[];if(!m.length)return;jours++;m.forEach(function(x,i){R[Math.min(3,i)].push(x);tous.push(x);if(x.p&&x.p2)res.push(x)})});
+  if(!tous.length)return "";
+  var f=function(v){return String(Math.round(v*10)/10).replace(".",",")},moy=function(a){a=a.map(mP).filter(Boolean);return a.length?avg(a):null},M=R.map(moy),L=[];
+  var h='<div class="mxb" role="img" aria-label="Ta pression moyenne au premier, deuxième, troisième match et suivants">'+R.map(function(a,i){var j=a.filter(function(x){return x.r}),g=j.filter(function(x){return x.r==="g"}).length;
+    return '<div><b>'+(M[i]==null?"–":f(M[i]))+'</b><i style="height:'+(M[i]==null?3:Math.round(M[i]/5*84))+'px"></i><span>'+["1er","2e","3e","4e et +"][i]+'</span><small>'+(j.length?g+" sur "+j.length+" gagné"+(g>1?"s":""):"")+'</small></div>'}).join("")+'</div>';
+  if(jours>=3&&M[0]!=null&&M[2]!=null)L.push(M[0]-M[2]>=.7?"Tu démarres plus tendu que tu ne finis : "+f(M[0])+" au premier match, "+f(M[2])+" au troisième.":"Ta pression reste à peu près la même du premier au troisième match.");
+  if(res.length)L.push("Respirer 3 minutes : ta pression passe de "+f(avg(res.map(function(x){return x.p})))+" à "+f(avg(res.map(function(x){return x.p2})))+" ("+res.length+" fois"+(res.length<5?", à confirmer":"")+").");
+  var bas=tous.filter(function(x){return x.r&&mP(x)&&mP(x)<=2}),haut=tous.filter(function(x){return x.r&&mP(x)>=4}),g=function(a){return a.filter(function(x){return x.r==="g"}).length};
+  if(bas.length>=4&&haut.length>=4)L.push("Pression de 1 ou 2 : "+g(bas)+" matchs gagnés sur "+bas.length+". De 4 ou 5 : "+g(haut)+" sur "+haut.length+".");
+  if(jours<3)L.push("Encore "+(3-jours)+" jour"+(3-jours>1?"s":"")+" de match pour commencer à conclure.");
+  return '<div class="jh" style="margin-top:12px">Ta pression, match après match</div>'+h+'<ul class="mlistu" style="padding-left:18px;margin:10px 0 0">'+L.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul>'}
 
 /* ----- journal : ton retour du jour ----- */
 (function(){
@@ -2571,8 +2633,8 @@ window.__jcomp=function(day,key,val){
   /* ressenti physique en compétition : jours de match (et lendemain), affiché d'emblée */
   var tpS=tourPhase(sel),isComp=tpS&&(tpS.kind==="match"||(tpS.kind==="post"&&tpS.off===1)),cd1=compDe(sel),C=compOf(cd1)||{},compH="";
   if(isComp){
-    var CQ=compQ(tpS);
-    compH='<div class="compbox"><div class="jh" style="margin-top:0">'+(tpS.kind==="match"?"Ton corps pendant le tournoi":"Ton corps hier, au tournoi")+'</div>'+
+    var CQ=compQm(tpS,cd1);
+    compH='<div class="compbox"><div class="jh" style="margin-top:0">'+(tpS.kind==="match"?"Ton corps pendant le tournoi":"Ton corps hier, au tournoi")+'</div>'+(cd1===todayKey?"":mBoite(cd1))+
       CQ.map(function(q){return compSeg(cd1,q,C)}).join("")+
       '<div class="small muted" style="margin:10px 0 4px">Ce qui a bien marché (une phrase)</div><input type="text" id="cmp-bien" class="txtin" data-day="'+cd1+'" maxlength="200" value="'+esc(C.bien||"")+'" placeholder="Ex. : ma respiration, mon échauffement…">'+
       '<div class="small muted" style="margin:8px 0 4px">Ce que je change la prochaine fois</div><input type="text" id="cmp-change" class="txtin" data-day="'+cd1+'" maxlength="200" value="'+esc(C.change||"")+'" placeholder="Ex. : manger plus tôt, arriver plus tôt…">'+
@@ -3018,36 +3080,6 @@ function debtDetail(){
   out.push(card({key:"stressj",title:"Ton stress de la journée",icon:"pulse",sum:sum||'<p class="muted small" style="margin:0">Pas encore de courbe pour aujourd\'hui ni hier.</p>',more:more}));
 })();
 
-/* ----- qui prévoit le mieux ta VFC du lendemain : mon modèle ou Garmin ? ----- */
-(function(){
-  var NEED=14,M=[],G2=[],BM=[],BG=[];
-  function at730(k){var t=new Date(k+"T07:30:00").getTime();return t-(tmn(hm(t))-450)*60000}   /* 07:30 heure de Paris, quel que soit le fuseau de l'appareil */
-  function curAt(t){var c=null;SS.forEach(function(x){if(x.s<=t)c=x});return c}
-  function proj(h,atS,t){if(nn(h))return null;var a=atS?new Date(atS).getTime():NaN;return isNaN(a)?null:Math.max(0,h-(t-a)/H)}
-  Object.keys(HIST).sort().forEach(function(k){
-    var n=dAdd(k,1),rn=HIST[n],rk=HIST[k];if(!rn||nn(rn.hrv)||SKIP[n]||n>todayKey)return;
-    var t=at730(n);
-    var pm=rk.model?proj(rk.model.remH,rk.model.at,t):null;
-    if(pm==null&&curAt(t)&&curAt(t)!==SS[SS.length-1])pm=remAt(t);   /* reconstitué quand l'instantané manque (sauf dernière séance, recalée sur le matin) */
-    if(pm!=null)M.push({p:pm,v:rn.hrv});
-    var pg=rk.readiness?proj(rk.readiness.recoveryH,rk.readiness.at,t):null;
-    if(pg!=null)G2.push({p:pg,v:rn.hrv});
-    if(pm!=null&&pg!=null){BM.push({p:pm,v:rn.hrv});BG.push({p:pg,v:rn.hrv})}
-  });
-  function pear(a){if(a.length<5)return null;var mx=avg(a.map(function(x){return x.p})),my=avg(a.map(function(x){return x.v})),sxy=0,sxx=0,syy=0;
-    a.forEach(function(x){sxy+=(x.p-mx)*(x.v-my);sxx+=(x.p-mx)*(x.p-mx);syy+=(x.v-my)*(x.v-my)});return sxx&&syy?sxy/Math.sqrt(sxx*syy):null}
-  function split(a){var hi=a.filter(function(x){return x.p>=12}),lo=a.filter(function(x){return x.p<12});return {hi:hi.length?avg(hi.map(function(x){return x.v})):null,nh:hi.length,lo:lo.length?avg(lo.map(function(x){return x.v})):null,nl:lo.length}}
-  var rM=pear(M),rG=pear(G2),sM=split(M),sG=split(G2),nBoth=BM.length,rMb=pear(BM),rGb=pear(BG);
-  function line(lab,s,r,n){return '<div class="sig"><div class="sl"><b>'+lab+'</b><span>'+(n?esc((s.hi!=null?"Encore ≥ 12 h prévues : VFC "+Math.round(s.hi)+" ms le lendemain ("+s.nh+" j)":"Jamais ≥ 12 h prévues pour l'instant")+(s.lo!=null?" · sinon "+Math.round(s.lo)+" ms ("+s.nl+" j)":"")):"Pas encore de données")+'</span></div><div class="sv"><b>'+n+' j</b>'+(r!=null?'<span class="chip">lien '+(r<0?"−":"+")+fr1(Math.abs(r)).replace(/,0$/,"")+'</span>':'')+'</div></div>'}
-  var verdict;
-  if(nBoth<NEED)verdict='<p class="small" style="margin:0 0 6px">Comparaison en cours : <b>'+nBoth+' jour'+(nBoth>1?"s":"")+' sur '+NEED+'</b> avec les deux prévisions. Le verdict s\'affichera tout seul.</p><div class="rbar" style="margin:0 0 10px"><i style="width:'+cl(nBoth/NEED*100).toFixed(0)+'%;background:var(--accent)"></i></div>';
-  else if(rMb==null||rGb==null)verdict='<p class="small" style="margin:0 0 8px">Pas assez de variété dans les données pour trancher.</p>';
-  else{var d=rGb-rMb;verdict='<p style="margin:0 0 8px"><b>'+(Math.abs(d)<0.1?"Égalité : les deux prévoient aussi bien ta VFC.":d>0?"Mon modèle colle mieux à ta VFC que Garmin.":"Garmin colle mieux à ta VFC que mon modèle : je dois recaler mes réglages.")+'</b></p>'}
-  var sum=verdict+line("Mon modèle",sM,rM,M.length)+line("Garmin",sG,rG,G2.length);
-  var more='<p class="small" style="margin:0 0 6px">Chaque soir, je note le temps de récupération qu\'il te reste selon mon modèle et selon Garmin, puis je regarde ta VFC le lendemain matin. Une bonne prévision donne une VFC plus basse quand il reste beaucoup de temps : le « lien » est alors négatif, et plus il est fort (proche de −1), mieux c\'est.</p><p class="small muted" style="margin:0">Les nuits étiquetées malade, alcool, repas tardif ou voyage sont exclues.</p>';
-  out.push(card({key:"calib",title:"Qui voit juste : mon modèle ou Garmin ?",icon:"target",sum:sum,more:more}));
-})();
-
 /* ===== historique des analyses du coach (analyses.json, lu sur GitHub) ===== */
 var ANH=(DATA.analyses&&DATA.analyses.items)||window.__ANH;
 if(!ANH){try{ANH=(JSON.parse(localStorage.getItem("recup-analyses")||"null")||{}).items||null}catch(e){ANH=null}}
@@ -3248,7 +3280,8 @@ TB.ttop=[];
     var html='<section class="card sec" id="mentalcard"><div class="sechead">'+ico("bulb",ICOL.bulb)+'<h2>Mental</h2></div>'+
       (MYP.length?'<p class="myp" style="margin:0 0 8px">« '+MYP.map(esc).join(' » · « ')+' »</p>':'<p class="small muted" style="margin:0 0 8px">Choisis une phrase clé : elle s’affiche avant tes matchs.</p>')+
       (ins.length?'<div class="doseb"><b>Ce que j’ai compris sur moi</b><span>'+ins.map(function(x){return esc(x.t)}).join(" · ")+'</span></div>':'')+
-      (vals.length?'<p class="small" style="margin:8px 0;line-height:1.45">Sur '+vals.length+' jour'+(vals.length>1?"s":"")+' de match, tu te détends en moyenne <b>au match n°'+String(Math.round(avg(vals)*10)/10).replace(".",",")+'</b>. Objectif : dès le premier.</p>':'')+
+      (vals.length&&!mBilan()?'<p class="small" style="margin:8px 0;line-height:1.45">Sur '+vals.length+' jour'+(vals.length>1?"s":"")+' de match, tu te détends en moyenne <b>au match n°'+String(Math.round(avg(vals)*10)/10).replace(".",",")+'</b>. Objectif : dès le premier.</p>':'')+
+      (mBilan()||'<p class="small muted" style="margin:0 0 10px;line-height:1.45">Le jour d’un match, note ta pression avant chaque match sur l’accueil : la courbe s’affichera ici.</p>')+
       '<details class="moredet inner" id="mentalphr"'+(window.__MPHROPEN?" open":"")+'><summary>'+(MYP.length?"Changer ma phrase":"Choisir ma phrase")+'</summary><div class="mbody"><div class="jchips">'+PHRASES.map(function(x,i){return '<button type="button" class="jchip'+(MYP.indexOf(x)>=0?" on":"")+'" data-phr="'+i+'">'+esc(x)+'</button>'}).join("")+'</div>'+
         '<div class="phrow"><input id="phrcustom" type="text" maxlength="80" placeholder="Ou écris la tienne…" aria-label="Ta phrase"><button type="button" class="jchip" data-phrsave="1">Ajouter</button></div></div></details>'+
       '<details class="moredet inner" data-row="mcnew"'+((window.__ROWOPEN&&window.__ROWOPEN.mcnew!=null)?(window.__ROWOPEN.mcnew?' open':''):(window.__ROWSOPEN?' open':''))+'><summary>Noter un ressenti</summary><div class="mbody" style="padding-top:12px">'+
@@ -3360,7 +3393,7 @@ out=TB.body;
     window.__rerun();var j=document.getElementById("journal");if(j&&j.tagName==="DETAILS")j.open=true;if(j&&j.scrollIntoView)j.scrollIntoView({block:"start"})};
 })();
 
-/* ===== onglet Suivi : tendances, comparaison de semaines, journal, progression des charges ===== */
+/* ===== tendances sur 90 jours et historique du journal ===== */
 TB.suivi=[];
 (function(){
   var MARKS=EVTS.map(function(x){return {start:x.start,end:x.end}});
@@ -3372,16 +3405,7 @@ TB.suivi=[];
     for(var i=0;i<7;i++){var k=dkey(t0+i*DAY);if(k<=todayKey)days.push(k)}
     var set={};days.forEach(function(k){set[k]=1});
     var sess=SS.filter(function(x){return set[dkey(x.s)]}),load=0;sess.forEach(function(x){load+=x.l||0});
-    var rec=days.map(function(k){return HIST[k]||{}});
-    var greens=0,meas=0,planned=0,done=0,fresh=0,heavy=0;
-    days.forEach(function(k){
-      var r=HIST[k]||{},lv=mornLvlOf(SKIP[k]?null:r.hrv,r.sleepScore);if(lv){meas++;if(lv==="green")greens++}
-      var lg=(JR[k]||{}).legs;if(lg==="fresh")fresh++;if(lg==="heavy")heavy++;
-    });
-    var ct=PROG.compte(PLAN.days,{de:days[0]||mon,a:days[days.length-1]||mon,today:todayKey,JR:JR,vu:function(k){return SS.some(function(x){return dkey(x.s)===k})},pause:function(k){return !!pauseOf(k)}});planned=ct.prevu;done=ct.fait;
-    return {mon:mon,n:days.length,load:load,ns:sess.length,sleep:avg(rec.map(function(r){return r.sleepSec})),hrv:avg(rec.map(function(r){return r.hrv})),
-      rhr:avg(rec.map(function(r){return r.rhr})),greens:greens,meas:meas,planned:planned,done:done,fresh:fresh,heavy:heavy,
-      tour:EVTS.some(function(x){return x.start<=dkey(t0+6*DAY)&&x.end>=mon})};
+    return {mon:mon,n:days.length,load:load,tour:EVTS.some(function(x){return x.start<=dkey(t0+6*DAY)&&x.end>=mon})};
   }
   var WEEKS=[];for(var wi=0;wi<13;wi++)WEEKS.push(weekStats(dkey(MONT-wi*7*DAY)));
   WEEKS.reverse();
@@ -3409,30 +3433,6 @@ TB.suivi=[];
     '<h3>FC au repos (bpm)</h3>'+lineSeries(lastDays(90,"rhr"),"rhr",{color:"var(--red)",marks:MARKS,unit:"bpm",label:"FC au repos sur 90 jours"});
   TB.suivi.push(card({key:"tend",title:"Tendances sur 90 jours",icon:"pulse",sum:sumT,more:moreT}));
 
-  /* --- comparer deux semaines --- */
-  var ia=WEEKS.length-2,ib=WEEKS.length-1,A=null,B=null;
-  WEEKS.forEach(function(x,i){if(x.mon===window.__WCA)ia=i;if(x.mon===window.__WCB)ib=i});A=WEEKS[ia];B=WEEKS[ib];
-  function wlab(x){return (x.mon===MON0?"Cette semaine":"Sem. du "+FR_MON(x.mon))+(x.n<7?" ("+x.n+" j)":"")}
-  function opts(sel){return WEEKS.slice().reverse().map(function(x){return '<option value="'+x.mon+'"'+(x.mon===sel.mon?" selected":"")+'>'+esc(wlab(x))+'</option>'}).join("")}
-  function row(lab,fa,fb,va,vb,good,unit){
-    var d=(nn(va)||nn(vb))?null:vb-va,txt="–",cls="";
-    if(d!=null){var r=Math.round(d);if(r===0)txt="=";else{txt=(r>0?"+":"−")+Math.abs(r)+(unit||"");if(good)cls=(good>0)===(r>0)?"c-green":"c-red"}}
-    return '<tr><th>'+lab+'</th><td>'+fa+'</td><td>'+fb+'</td><td class="'+cls+'">'+txt+'</td></tr>'}
-  var head4='<table class="dtab"><thead><tr><th></th><th>A</th><th>B</th><th>B − A</th></tr></thead><tbody>';
-  var cmp='<div class="cmpsel"><label>Semaine A<select id="wcmpa" class="jsel">'+opts(A)+'</select></label><label>Semaine B<select id="wcmpb" class="jsel">'+opts(B)+'</select></label></div>'+head4+
-    row("Charge",String(Math.round(A.load)),String(Math.round(B.load)),A.load,B.load,0)+
-    row("Sommeil moyen",hmSec(A.sleep),hmSec(B.sleep),A.sleep==null?null:A.sleep/60,B.sleep==null?null:B.sleep/60,1," min")+
-    row("VFC moyenne",show(A.hrv," ms"),show(B.hrv," ms"),A.hrv,B.hrv,1," ms")+
-    row("Matins verts",A.meas?A.greens+"/"+A.meas:"–",B.meas?B.greens+"/"+B.meas:"–",A.meas?A.greens/A.meas*100:null,B.meas?B.greens/B.meas*100:null,1," %")+
-    row("Bads faits",A.planned?A.done+"/"+A.planned:"–",B.planned?B.done+"/"+B.planned:"–",A.planned?A.done/A.planned*100:null,B.planned?B.done/B.planned*100:null,1," %")+
-    '</tbody></table>';
-  var cmpMore=head4+row("Séances",String(A.ns),String(B.ns),A.ns,B.ns,0)+
-    row("FC au repos",show(A.rhr," bpm"),show(B.rhr," bpm"),A.rhr,B.rhr,-1," bpm")+
-    row("Jambes fraîches",String(A.fresh),String(B.fresh),A.fresh,B.fresh,1)+
-    row("Jambes lourdes",String(A.heavy),String(B.heavy),A.heavy,B.heavy,-1)+
-    '</tbody></table><p class="small muted" style="margin:8px 0 0">Vert : mieux, rouge : moins bien. La charge n\'est ni bonne ni mauvaise en soi : regarde-la avec le sommeil et la VFC.</p>';
-  TB.suivi.push(card({key:"cmpw",title:"Comparer deux semaines",icon:"cal",sum:cmp,more:cmpMore}));
-
   /* --- historique du journal --- */
   var PAINL={epaule:"Épaule",genou:"Genou",mollet:"Mollet ou pied froid",dos:"Dos",autre:"Autre douleur"},LEGL={fresh:["Fraîches","green"],ok:["Normales",""],heavy:["Lourdes","red"]},DONEL={oui:"Programme fait",partiel:"En partie",non:"Pas fait"};
   var jd=Object.keys(JR).filter(function(k){var e=JR[k];return k<=todayKey&&(e.legs||e.done||(e.tags||[]).length||(e.pain||[]).length||e.note)}).sort().reverse();
@@ -3459,29 +3459,6 @@ TB.suivi=[];
     '<h3'+(rows2||pains?'':' style="margin-top:0"')+'>Ce que ça change sur tes nuits</h3>'+(eff||'<p class="muted small" style="margin:0">Pas encore assez de jours étiquetés (il en faut au moins 2 par étiquette) pour mesurer un effet.</p>')+
     (jd.length>14?'<p class="small muted" style="margin:10px 0 0">Les 14 retours les plus récents sont affichés en haut ; '+(jd.length-14)+' plus anciens sont gardés dans le journal.</p>':'');
   TB.suivi.push(card({key:"jhist",title:"Historique du journal",icon:"pen",sum:jh,more:jm}));
-
-  /* --- progression des charges --- */
-  function ldTrack(b,ix){
-    var L=(((PLAN.blocks||{})[b]||{}).loads||{})[String(ix)];if(!L||!L.steps||!L.steps.length)return null;
-    var mx=L.steps.length-1,lv=Math.min(L.start||0,mx),pts=[{d:null,lv:lv}];
-    Object.keys(JR).sort().forEach(function(d){var v=((JR[d].ld||{})[b]||{})[String(ix)];if(!v)return;
-      if(v==="easy")lv=Math.min(lv+1,mx);else if(v==="hard")lv=Math.max(lv-1,0);pts.push({d:d,lv:lv})});
-    return {L:L,pts:pts,lv:lv,mx:mx,start:Math.min(L.start||0,mx),name:PLAN.blocks[b].items[ix]};
-  }
-  function spark(t){
-    var w=110,h=30,n=t.pts.length,X=scale(0,Math.max(1,n-1),4,w-4),Y=scale(0,Math.max(1,t.mx),h-4,4),p=t.pts.map(function(q,i){return X(i).toFixed(1)+","+Y(q.lv).toFixed(1)}).join(" ");
-    return '<svg viewBox="0 0 '+w+' '+h+'" class="spark" role="img" aria-label="Évolution des paliers"><polyline fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" points="'+p+'"/><circle cx="'+X(n-1)+'" cy="'+Y(t.lv)+'" r="3" fill="var(--accent)"/></svg>';
-  }
-  var tr=[],none=0;
-  Object.keys(PLAN.blocks||{}).forEach(function(b){var L=(PLAN.blocks[b]||{}).loads;if(!L)return;Object.keys(L).forEach(function(ix){var t=ldTrack(b,ix);if(!t)return;if(t.pts.length>1)tr.push(t);else none++})});
-  tr.sort(function(a,b){return b.pts.length-a.pts.length});
-  var lhItem=function(t){var dl=t.lv-t.start;
-    return '<div class="ldprog"><div class="ln"><b>'+esc(String(t.name).split(" : ")[0])+'</b><span class="small muted">'+esc(t.L.steps[t.lv])+'</span><span class="small">Palier '+(t.lv+1)+'/'+(t.mx+1)+' · '+(dl>0?'+'+dl+' depuis le départ':dl<0?dl+' depuis le départ':'même palier qu\'au départ')+' · '+(t.pts.length-1)+' retour'+(t.pts.length>2?'s':'')+'</span></div>'+spark(t)+'</div>'};
-  var lh=tr.length?tr.slice(0,4).map(lhItem).join(""):
-    '<p class="muted small" style="margin:0">Dès que tu donnes un retour de charge (trop facile, bien, trop dur) sur un exercice, sa progression apparaît ici.</p>';
-  var lhMore=tr.length>4?tr.slice(4).map(lhItem).join(""):"";
-  if(tr.length&&none)lhMore+='<p class="small muted" style="margin:8px 0 0">'+none+' autre'+(none>1?'s':'')+' exercice'+(none>1?'s':'')+' avec charge n\'a pas encore de retour.</p>';
-  TB.suivi.push(card({key:"ldprog",title:"Progression des charges",icon:"bars",sum:lh,more:lhMore||null}));
 })();
 
 /* ===== vues d'ensemble visuelles : Corps, Semaine, Suivi (anneaux et listes simples) ===== */
@@ -3587,9 +3564,9 @@ TB.suivi=[];
     var n=dDiff(T.end,T.start)+1,rows="";
     for(var i=0;i<n;i++){var k=dAdd(T.start,i),e=JR[k]||{},c=compOf(k);
       if(c&&c.matchs==="0")continue;
-      if(!c||!(c.resultat||c.energie||c.jambes)){if(k<=todayKey){vides++;rows+='<div class="tday"><div class="th"><b>'+esc(nomCourt(T.name))+'</b> · '+esc(fmt(new Date(k+"T12:00:00Z").getTime(),{weekday:"short",day:"numeric",month:"short"}))+'</div><button type="button" class="jchip" data-day="'+k+'" style="margin-top:6px">Noter ce jour</button></div>'}continue}
+      if(!c||!(c.resultat||c.energie||c.jambes||(c.m||[]).length)){if(k<=todayKey){vides++;rows+='<div class="tday"><div class="th"><b>'+esc(nomCourt(T.name))+'</b> · '+esc(fmt(new Date(k+"T12:00:00Z").getTime(),{weekday:"short",day:"numeric",month:"short"}))+'</div><button type="button" class="jchip" data-day="'+k+'" style="margin-top:6px">Noter ce jour</button></div>'}continue}
       var ps=e.match?preStress(k,e.match):null,hv=(HIST[k]||{}).hrv,ch=[];
-      if(+c.matchs>0)info0=c.matchs+(c.matchs==="5"&&(COMPD[k]||{}).matchs!=="5"?" matchs ou plus":" match"+(+c.matchs>1?"s":""));else info0="";
+      if(+c.matchs>0)info0=c.matchs+(c.matchs==="5"&&(COMPD[k]||{}).matchs!=="5"?" matchs ou plus":" match"+(+c.matchs>1?"s":"")+(c.m&&c.m.some(function(x){return x.r})?", "+c.m.filter(function(x){return x.r==="g"}).length+" gagné"+(c.m.filter(function(x){return x.r==="g"}).length>1?"s":""):""));else info0="";
       if(c.resultat)ch.push(chip(RESL[c.resultat]||c.resultat,c.resultat==="defaite"||c.resultat==="poule",c.resultat==="demi"||c.resultat==="quart"||c.resultat==="nul"));
       if(c.detente)ch.push(chip(+c.detente===1?"Détendu dès le 1er match":"Détendu au match "+c.detente+(+c.detente===4?" ou +":""),+c.detente>=3,+c.detente===2));
       if(c.pression){ch.push(chip("Pression "+c.pression+"/5",+c.pression>=4,+c.pression===3));nP++;if(+c.pression>=4){hiN++;if(c.energie==="plat"||c.souffle==="court")hiPlat++}else{loN++;if(c.energie==="plat"||c.souffle==="court")loPlat++}}
@@ -3647,15 +3624,14 @@ TB.suivi=[];
 /* ----- jour de match : l'accueil se réduit à l'essentiel ----- */
 (function(){
   var tp=tourPhase(todayKey);if(!(tp&&tp.kind==="match"))return;
-  var e=JR[todayKey]||{},c=e.comp||{},fm0=e.match||"09:00",P5=[["1","1"],["2","2"],["3","3"],["4","4"],["5","5"]],mp=window.__MYPNOW||[];
+  var e=JR[todayKey]||{},c=e.comp||{},mp=window.__MYPNOW||[];
   function qseg(list,cur,kind){return '<div class="seg">'+list.map(function(x){return '<button type="button" class="'+(cur===x[0]?"on":"")+'" data-comp="'+todayKey+'|'+kind+'|'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>'}
   sous("Jour de match",e.match?"Premier match à "+e.match:"Ton premier match");
-  var html='<section class="card sec" id="matchday"><div class="sechead">'+ico("flag",ICOL.flag)+'<h2>Jour de match</h2><span class="chip orange" style="margin-left:auto">'+(e.match?"1er match "+esc(e.match):"heure à indiquer")+'</span></div>'+(window.__MATCHNX||'')+(function(){var ins=mcGet().ins.slice(0,3);return '<div class="jchips" style="margin:2px 0 10px"><button type="button" class="jchip" data-breath="3">Respirer 3 min</button></div>'+(ins.length?'<div class="doseb"><b>Ce que j’ai compris sur moi</b><span>'+ins.map(function(x){return esc(x.t)}).join(" · ")+'</span></div>':'')})()+
+  var html='<section class="card sec" id="matchday"><div class="sechead">'+ico("flag",ICOL.flag)+'<h2>Jour de match</h2><span class="chip orange" style="margin-left:auto">'+(e.match?"1er match "+esc(e.match):"heure à indiquer")+'</span></div>'+(window.__MATCHNX||'')+(function(){var ins=mcGet().ins.slice(0,3);var z=(c.m||[])[(c.m||[]).length-1];return (/data-breath/.test(window.__MATCHNX||"")||(z&&!z.r)?'':'<div class="jchips" style="margin:2px 0 10px"><button type="button" class="jchip" data-breath="3">Respirer 3 min</button></div>')+(ins.length?'<div class="doseb"><b>Ce que j’ai compris sur moi</b><span>'+ins.map(function(x){return esc(x.t)}).join(" · ")+'</span></div>':'')})()+
     (mp.length?'<p class="myp" style="margin:6px 0 10px">« '+mp.map(esc).join(' » · « ')+' »</p>':'')+
-    '<div class="small muted" style="margin:8px 0 4px">Pression avant le match (1 = serein, 5 = très forte)</div>'+qseg(P5,c.pression,"pression")+
-    '<div class="small muted" style="margin:8px 0 4px">Repas avant le premier match</div>'+qseg([["bon","Bien mangé"],["leger","Léger"],["rien","Presque rien"]],c.repas,"repas")+
-    '<div class="small muted" style="margin:8px 0 4px">Eau avant le premier match</div>'+qseg([["bien","Bien bu"],["peu","Peu bu"]],c.eau,"eau")+
-    '<div class="small muted" style="margin:10px 0 4px">Détendu à partir de quel match ? (à noter plus tard)</div>'+qseg([["1","1er"],["2","2e"],["3","3e"],["4","4e +"]],c.detente,"detente")+
+    mBoite(todayKey)+
+    ((c.m||[]).some(function(x){return x.r})?'':'<div class="small muted" style="margin:8px 0 4px">Repas avant le premier match</div>'+qseg([["bon","Bien mangé"],["leger","Léger"],["rien","Presque rien"]],c.repas,"repas")+
+    '<div class="small muted" style="margin:8px 0 4px">Eau avant le premier match</div>'+qseg([["bien","Bien bu"],["peu","Peu bu"]],c.eau,"eau"))+
     '<div class="small muted" style="margin:10px 0 4px">Résultat du jour (quand tu le connais)</div>'+qseg(tp.T&&tp.T.league?[["victoire","Victoire"],["defaite","Défaite"],["nul","Nul"]]:[["gagne","Vainqueur"],["finale","Finale perdue"],["demi","Demi perdue"],["quart","Quart perdu"],["poule","Poule / 1er tour"]],c.resultat,"resultat")+
     '<button type="button" class="linkbtn" data-openjournal="1" style="margin-top:10px">Noter mon ressenti après le match ›</button></section>';
   TB.today.splice(Math.min(1,TB.today.length),0,html);
@@ -3714,6 +3690,7 @@ window.__collectGo=async function(){
     var v=ks.filter(function(k){return ((JR[k]||{}).tags||[]).indexOf(tg[0])>=0&&!nn((HIST[k]||{}).hrv)}).map(function(k){return HIST[k].hrv});
     if(v.length>=3){var d2=avg(v)-avg(base);if(d2<=-3)out2.push("Les jours où tu notes "+tg[1]+", ta VFC de la nuit est de <b>"+Math.abs(Math.round(d2))+" ms plus basse</b> en moyenne ("+v.length+" fois).")}});
   if(!out2.length)return;
+  sous("Mes déclencheurs",Math.min(4,out2.length)+" constat"+(out2.length>1?"s":"")+" sur 90 jours");
   TB.suivi.push(card({key:"trig",title:"Mes déclencheurs",icon:"bulb",sum:'<ul class="mlistu" style="padding-left:18px">'+out2.slice(0,4).map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul><p class="small muted" style="margin:10px 0 0">Constats calculés sur tes 90 derniers jours : ils montrent des tendances, pas des causes.</p>'}));
 })();
 
@@ -3809,6 +3786,7 @@ window.__gearStatus=gearStatus;
     var LT=BINS[2],EA=BINS.slice(0,2).filter(function(b){return b.n}),eN=EA.reduce(function(a,b){return a+b.n},0),eA=EA.reduce(function(a,b){return a+b.avg*b.n},0)/Math.max(1,eN),tard=LT.n>=8&&eA-LT.avg>=3;
     head=tard?"Avant 0 h 30":/^(avant|après)/.test(best.lab)?best.lab.charAt(0).toUpperCase()+best.lab.slice(1):"Entre "+best.lab.replace(" à "," et ");
     var mx=Math.max.apply(null,ok.map(function(b){return b.avg})),mn=Math.min.apply(null,ok.map(function(b){return b.avg}));
+    sous("Coucher et récupération",tard?"Après 0 h 30 : VFC "+Math.round(LT.avg)+" ms, contre "+Math.round(eA)+" avant":"Meilleure VFC : "+Math.round(best.avg)+" ms");
     body='<p class="small" style="margin:0 0 10px;line-height:1.45">'+(tard?'Après 0 h 30, ta VFC tombe à <b>'+Math.round(LT.avg)+' ms</b>, contre '+Math.round(eA)+' ms quand tu te couches avant. Se coucher encore plus tôt sert surtout à dormir plus longtemps.':'Les nuits qui suivent un coucher à cette heure-là ont la meilleure VFC : <b>'+Math.round(best.avg)+' ms</b> contre '+Math.round(all)+' ms en moyenne ('+best.n+' nuits).')+'</p><div class="bedbars">'+
       BINS.map(function(b){if(!b.n)return "";var w=b.n<8?0:Math.max(8,(b.avg-mn+3)/(mx-mn+3)*100);
         return '<div class="bedrow'+(b===(tard?null:best)?" best":"")+'"><span>'+esc(b.lab)+'</span><i><u style="width:'+(b.n<8?0:w.toFixed(0))+'%"></u></i><b>'+(b.n<8?"–":Math.round(b.avg))+'</b><small>'+b.n+' nuit'+(b.n>1?"s":"")+'</small></div>'}).join("")+'</div>';
@@ -4091,7 +4069,7 @@ var APP=document.getElementById("app");
   var allT=(TB.ttop||[]).concat(TB.tour),T_IDS=/id="matchcard"|id="mentalcard"|id="goalcard"|Débrief du coach/;
   var matchH=allT.filter(function(x){return /id="matchcard"/.test(x)}),mentH=allT.filter(function(x){return /id="mentalcard"/.test(x)}),goalH=allT.filter(function(x){return /id="goalcard"/.test(x)}),
     debH=allT.filter(function(x){return /Débrief du coach/.test(x)}),cycleH=allT.filter(function(x){return !T_IDS.test(x)&&x.indexOf("<h2>Mode tournoi")<0});   /* « Mode tournoi » : déjà sur l'accueil et dans la fiche du jour */
-  var PROG_T=["Tes bads du mois","Tes tournois","Quand je performe","Progression des charges"];
+  var PROG_T=["Tes bads du mois","Tes tournois","Quand je performe"];
   function isProg(x){return PROG_T.some(function(t){return x.indexOf('<h2>'+t)>=0})}
   var sForme=(TB.suivi||[]).filter(function(x){return !isProg(x)}),sProg=(TB.suivi||[]).filter(isProg);
   var wkItems=rowify(groupCards((TB.wtop||[]).concat(TB.week,TB.wstat||[],cycleH),["Le bilan du coach","Bilan de la semaine",window.__ENCT||"–","Prochain tournoi","Pause et vacances"],"Plus de détails : limite de charge, statut"),bilanDay?["Bilan de la semaine"]:[]);
@@ -4101,8 +4079,8 @@ var APP=document.getElementById("app");
     {k:"today",lab:"Aujourd'hui",title:"Aujourd'hui",ic:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',items:homeItems(TB.today.concat(inWin?matchH:[]))},
     {k:"week",lab:"Semaine",title:"Semaine",kick:WK.kick,lv:WK.lv,ic:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',items:WK.items.concat(wkItems)},
     {k:"repas",lab:"Repas",title:"Repas",lv:"night",ic:'<path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M17 21v-7M17 14c-2 0-3-2-3-5.5S15.5 3 17 3v11z"/>',items:window.__repasPanel?window.__repasPanel(RPX):[]},
-    {k:"forme",lab:"Forme",title:"Forme",ic:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>',items:[window.__FORMEH||""].concat(rowify(groupCards(TB.body.concat(sForme),["Ton corps aujourd'hui","Signaux du corps","Le coach propose","Tes tendances (30 jours)","Calendrier de forme","Coucher et récupération","Mes déclencheurs"],"Plus de détails : récupération, sommeil, comparaisons, journal"),["Ton corps aujourd'hui","Tes tendances","Calendrier de forme"]))},
-    {k:"prog",lab:"Progrès",title:"Progrès",lv:"ink",ic:'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',items:[window.__PROGH||""].concat(mentH,rowify(groupCards(debH.concat(sProg),["Débrief du coach","Tes bads du mois","Tes tournois","Quand je performe"],"Plus de détails : progression des charges"),[]))}
+    {k:"forme",lab:"Forme",title:"Forme",ic:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>',items:[window.__FORMEH||""].concat(rowify(groupCards(TB.body.concat(sForme),["Ton corps aujourd'hui","Signaux du corps","Le coach propose","Tes tendances (30 jours)","Calendrier de forme","Coucher et récupération","Mes déclencheurs"],"Plus de détails : récupération, sommeil, journal"),["Ton corps aujourd'hui","Tes tendances","Calendrier de forme"]))},
+    {k:"prog",lab:"Progrès",title:"Progrès",lv:"ink",ic:'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',items:[window.__PROGH||""].concat(mentH,rowify(groupCards(debH.concat(sProg),["Débrief du coach","Tes bads du mois","Tes tournois","Quand je performe"],"Plus de détails"),[]))}
   ];
   if(!window.__TAB){try{var tk=JSON.parse(localStorage.getItem("recup-tab")||"null");if(tk&&Date.now()-tk.at<3*H)window.__TAB=tk.k}catch(e){}}
   var cur=window.__TAB||"today";if(!TABS.some(function(x){return x.k===cur}))cur="today";
@@ -4271,7 +4249,7 @@ function dayDetail(dk){
     h+='<div class="doseb adapt"><b>'+esc(ad.head)+'</b><span>'+esc(ad.text)+'</span></div>';
   }
   var tp=tourPhase(dk);
-  if(tp&&tp.kind==="match"&&dk<todayKey){var cz=compOf(dk)||{};h+='<div class="compbox"><div class="jh" style="margin-top:0">Ton tournoi ce jour-là</div>'+compQ(tp).map(function(q){return compSeg(dk,q,cz)}).join("")+'</div>'}
+  if(tp&&tp.kind==="match"&&dk<todayKey){var cz=compOf(dk)||{};h+='<div class="compbox"><div class="jh" style="margin-top:0">Ton tournoi ce jour-là</div>'+mBoite(dk)+compQm(tp,dk).map(function(q){return compSeg(dk,q,cz)}).join("")+'</div>'}
   else if(tp)h+=tourHtml(tp,dk);
   /* suivi : les 14 derniers jours et aujourd'hui se cochent exercice par exercice */
   var canTick=dk<=todayKey&&dk>=dkey(NOW-14*DAY),JE=JR[dk]||{},EX=JE.exos||{};
@@ -4321,6 +4299,7 @@ window.__openSheet=openSheet;
 if(window.__reopen){var rk=window.__reopen;window.__reopen=null;setTimeout(function(){openSheet(rk)},0)}
 if(!window.__wired){window.__wired=1;
 SHEET.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;if(t.closest("[data-close]")){closeSheet();return}
+  var mm1=t.closest("[data-m]");if(mm1){var mq1=mm1.getAttribute("data-m").split("|");window.__jm(mq1[0],mq1[1],mq1[2]);return}
   var cp1=t.closest("[data-comp]");if(cp1){var cq1=cp1.getAttribute("data-comp").split("|");window.__jcomp(cq1[0],cq1[1],cq1[2]);return}
   var jo1=t.closest("[data-joue]");if(jo1){window.__jjoue(jo1.getAttribute("data-joue"));return}
   var sk1=t.closest("[data-skip]");if(sk1){window.__jskip(sk1.getAttribute("data-skip"));return}
@@ -4329,7 +4308,7 @@ SHEET.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;i
   var ts=t.closest("[data-test-save]");if(ts){var tdk=ts.getAttribute("data-test-save"),vals={};SHEET.querySelectorAll('[data-test^="'+tdk+'|"]').forEach(function(inp){var v=parseFloat(String(inp.value).replace(",","."));if(isFinite(v)&&v>0)vals[inp.getAttribute("data-test").split("|")[1]]=v});window.__jexo(tdk,"tests",vals);return}
   if(x){var q=x.getAttribute("data-exo").split("|");window.__jexo(q[0],"exo",q[1],+q[2])}
   else if(y){var q2=y.getAttribute("data-exo-done").split("|");window.__jexo(q2[0],"done",q2[1])}});
-document.addEventListener("change",function(e){var t=e.target;if(!t||!t.id)return;if(t.id==="jnote")window.__jnote(t.value);if(t.id==="jmatch"||t.id.indexOf("jm-")===0)window.__jmatch(t.getAttribute("data-day"),t.value);if(t.id==="cmp-bien")window.__jcomptxt(t.getAttribute("data-day"),"bien",t.value);if(t.id&&t.id.indexOf("gd-")===0&&t.value)window.__jgear(t.getAttribute("data-geardate"),t.value);if(t.id==="goal-now")window.__jgoal("now",t.value);if(t.id==="goal-goal")window.__jgoal("goal",t.value);if(t.id==="goal-date")window.__jgoal("date",t.value);if(t.id==="cmp-change")window.__jcomptxt(t.getAttribute("data-day"),"change",t.value);if(t.id==="jdate")window.__jdate(t.value);if(t.id==="wcmpa"||t.id==="wcmpb"){window[t.id==="wcmpa"?"__WCA":"__WCB"]=t.value;window.__rerun()}});
+document.addEventListener("change",function(e){var t=e.target;if(!t||!t.id)return;if(t.id==="jnote")window.__jnote(t.value);if(t.id==="jmatch"||t.id.indexOf("jm-")===0)window.__jmatch(t.getAttribute("data-day"),t.value);if(t.id==="cmp-bien")window.__jcomptxt(t.getAttribute("data-day"),"bien",t.value);if(t.id&&t.id.indexOf("gd-")===0&&t.value)window.__jgear(t.getAttribute("data-geardate"),t.value);if(t.id==="goal-now")window.__jgoal("now",t.value);if(t.id==="goal-goal")window.__jgoal("goal",t.value);if(t.id==="goal-date")window.__jgoal("date",t.value);if(t.id==="cmp-change")window.__jcomptxt(t.getAttribute("data-day"),"change",t.value);if(t.id==="jdate")window.__jdate(t.value);});
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape"&&!SHEET.hidden)closeSheet();
   if((e.key==="Enter"||e.key===" ")&&e.target.getAttribute&&e.target.getAttribute("data-sheet")){e.preventDefault();window.__openSheet(e.target.getAttribute("data-sheet"))}
@@ -4353,6 +4332,7 @@ var appClick=function(e){
   var cdn=t.closest?t.closest("[data-cd]"):null;if(cdn&&window.__jcd){window.__jcd(+cdn.getAttribute("data-cd"));return}
   var pst=t.closest?t.closest("[data-post]"):null;if(pst&&window.__jpost){window.__jpost(+pst.getAttribute("data-post"));return}
   var gb=t.closest?t.closest("[data-gear]"):null;if(gb&&window.__jgear){window.__jgear(gb.getAttribute("data-gear"));return}
+  var mm0=t.closest?t.closest("[data-m]"):null;if(mm0&&window.__jm){var mq0=mm0.getAttribute("data-m").split("|");window.__jm(mq0[0],mq0[1],mq0[2]);return}
   var cp0=t.closest?t.closest("[data-comp]"):null;if(cp0&&window.__jcomp){var cq0=cp0.getAttribute("data-comp").split("|");window.__jcomp(cq0[0],cq0[1],cq0[2]);return}
   var jo0=t.closest?t.closest("[data-joue]"):null;if(jo0&&window.__jjoue){window.__jjoue(jo0.getAttribute("data-joue"));return}
   var sk0=t.closest?t.closest("[data-skip]"):null;if(sk0&&window.__jskip){window.__jskip(sk0.getAttribute("data-skip"));return}
